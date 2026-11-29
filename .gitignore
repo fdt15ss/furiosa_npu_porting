@@ -11,3 +11,4 @@ __pycache__/
 *.ts
 *.fxb
 *.safetensors
+/qwen36_fp8/_fxb & compile/compile-cache-sdk5
