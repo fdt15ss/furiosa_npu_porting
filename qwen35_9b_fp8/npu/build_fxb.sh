@@ -3,16 +3,26 @@
 # The build reads only config.json: fxb_config/config.json is a copy of the FP8 checkpoint's config.json
 # (make_config.py output). fxb_single_card.py swaps it in for the baked Qwen3.6-27B kernel config (MODEL_CONFIG).
 # Prefill runs in GDN_MAX_SEQ-token chunks: 256 by default, 128 also works.
+# Defaults to ../_fxb & compile/qwen35-9b-1card-sdk5-p256.fxb and ../_fxb & compile/compile-cache-sdk5 when that folder exists,
+# like qwen36_fp8. Without it: /root/.cache/qwen35_work.
 # Skips building when <out.fxb> already exists and is non-empty unless --force or FORCE_COMPILE=1 is set.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")"; pwd)
+BUNDLE="$HERE/../_fxb & compile"
 force=${FORCE_COMPILE:-0}
 pos=()
 for arg in "$@"; do
   if [ "$arg" = "--force" ]; then force=1; else pos+=("$arg"); fi
 done
-OUT=${pos[0]:-/root/.cache/qwen35_work/qwen35-9b-1card-sdk5-p256.fxb}
-CACHE=${pos[1]:-$(dirname "$OUT")/compile-cache-sdk5}
+if [ -d "$BUNDLE" ]; then DEF_DIR=$BUNDLE; else DEF_DIR=/root/.cache/qwen35_work; fi
+OUT=${pos[0]:-$DEF_DIR/qwen35-9b-1card-sdk5-p256.fxb}
+if [ -n "${pos[1]:-}" ]; then
+  CACHE=${pos[1]}
+elif [ -d "$BUNDLE/compile-cache-sdk5" ]; then
+  CACHE="$BUNDLE/compile-cache-sdk5"
+else
+  CACHE="$(dirname "$OUT")/compile-cache-sdk5"
+fi
 if [ "$force" != "1" ] && [ -s "$OUT" ]; then
   size=$(wc -c < "$OUT" | tr -d ' ')
   echo "skip $OUT (already exists, ${size} bytes; pass --force or set FORCE_COMPILE=1 to rebuild)"

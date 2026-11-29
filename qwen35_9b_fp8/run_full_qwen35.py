@@ -21,8 +21,11 @@ LOGS = ROOT / "bench_logs"
 WORK = pathlib.Path(os.environ.get("QWEN35_WORK", "/root/.cache/qwen35_work"))
 RAW = WORK / "raw"
 FP8 = WORK / "fp8"
-FXB = WORK / "qwen35-9b-1card-sdk5-p256.fxb"
-CACHE = WORK / "compile-cache-sdk5"
+# Like qwen36_fp8: the FXB, compiler cache and sha256 manifest live in "_fxb & compile" when it exists.
+BUNDLE = ROOT / "_fxb & compile"
+FXB = (BUNDLE if BUNDLE.is_dir() else WORK) / "qwen35-9b-1card-sdk5-p256.fxb"
+CACHE = BUNDLE / "compile-cache-sdk5" if (BUNDLE / "compile-cache-sdk5").is_dir() else WORK / "compile-cache-sdk5"
+SHA256 = BUNDLE / "sha256.json"
 ENV = pathlib.Path(os.environ.get("FURIOSA_ENV", "/root/miniconda3/envs/porting"))
 PY = str(ENV / "bin" / "python")
 FXB_BIN = str(ENV / "bin" / "fxb")
@@ -139,7 +142,7 @@ def render_results(summary):
         L.append("")
     L += ["## 로그 경로", "",
           "- 전체 로그: `qwen35_9b_fp8/bench_logs/` (`master.log`, `summary.json`, `eval_npu.json`, `eval_cpu.json`, `prefill_bench.json`, `decode_bench.json`)",
-          f"- 모델/FXB 작업 폴더: `{WORK}`", ""]
+          f"- 모델 작업 폴더: `{WORK}`, FXB: `{FXB}`", ""]
     (ROOT / "RESULTS.md").write_text("\n".join(L), encoding="utf-8")
 
 
@@ -153,8 +156,7 @@ def main():
     npu_env = {"PATH": f"{ENV}/bin:{os.environ.get('PATH', '')}", "FURIOSA_ENV": str(ENV), "HF_HOME": str(WORK / "hfhome")}
     if "--force" in sys.argv:
         npu_env["FORCE_COMPILE"] = "1"
-    sha = ROOT / "sha256.json"
-    verify = [PY, "-I", str(ROOT / "verify_shards.py"), REV, str(RAW), str(WORK / "sha256.json")] + ([str(sha)] if sha.is_file() else [])
+    verify = [PY, "-I", str(ROOT / "verify_shards.py"), REV, str(RAW), str(WORK / "sha256.json")] + ([str(SHA256)] if SHA256.is_file() else [])
     steps = [
         ("01_download", [PY, "-I", str(ROOT / "download.py"), REV, str(RAW)], WORK, cpu_env, 7200),
         ("02_verify_shards", verify, WORK, cpu_env, 1800),

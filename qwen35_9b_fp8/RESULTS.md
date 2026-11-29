@@ -113,4 +113,4 @@ long_1850: 1850 prompt tokens, 64 NPU tokens
 ## 로그 경로
 
 - 전체 로그: `qwen35_9b_fp8/bench_logs/` (`master.log`, `summary.json`, `eval_npu.json`, `eval_cpu.json`, `prefill_bench.json`, `decode_bench.json`)
-- 모델/FXB 작업 폴더: `/root/.cache/qwen35_work`
+- 모델 작업 폴더: `/root/.cache/qwen35_work`, FXB: `/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/_fxb & compile/qwen35-9b-1card-sdk5-p256.fxb`

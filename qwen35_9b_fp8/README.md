@@ -42,12 +42,20 @@ conda 환경 `porting`(Python 3.12) 하나로 양자화, CPU 비교, 빌드, NPU
 ./run.sh --render-only
 ```
 
-작업 폴더는 `/root/.cache/qwen35_work`(`QWEN35_WORK`로 변경)이고 약 45 GB를 씁니다. 원본 19 GB, FP8 11.9 GB, FXB 104 MB입니다. NPU 스크립트는 기본으로 첫 번째 카드 1장을 씁니다(`NPU_DEVICES=npu:5`처럼 지정 가능). `devices`를 주지 않으면 furiosa-llm이 보이는 카드마다 복제본을 올리므로 1장 측정이 아니게 됩니다.
+작업 폴더는 `/root/.cache/qwen35_work`(`QWEN35_WORK`로 변경)이고 약 31 GB를 씁니다(원본 19 GB, FP8 11.9 GB). qwen36_fp8과 같이 FXB와 컴파일 캐시는 `_fxb & compile/`에 둡니다.
+
+| 파일 | 내용 | git |
+|---|---|---|
+| `_fxb & compile/qwen35-9b-1card-sdk5-p256.fxb` | 최종 FXB (104 MB, conv 수정 포함) | 제외 (`*.fxb`) |
+| `_fxb & compile/compile-cache-sdk5/` | 컴파일러 캐시 (57 MB). 있으면 재빌드 약 9분 | 제외 |
+| `_fxb & compile/sha256.json` | 원본 4개 파일의 SHA256 | 포함 |
+
+이 폴더가 있으면 `build_fxb.sh`와 `run.sh`가 기본으로 씁니다. FXB가 이미 있으면 빌드를 건너뜁니다. NPU 스크립트는 기본으로 첫 번째 카드 1장을 씁니다(`NPU_DEVICES=npu:5`처럼 지정 가능). `devices`를 주지 않으면 furiosa-llm이 보이는 카드마다 복제본을 올리므로 1장 측정이 아니게 됩니다.
 
 | 순서 | 파일 | 하는 일 |
 |---|---|---|
 | 1 | `download.py` | 커밋을 고정해 다운로드 (HTTP, 2분 52초) |
-| 2 | `verify_shards.py` | 4개 파일 SHA256 검증 (`sha256.json`) |
+| 2 | `verify_shards.py` | 4개 파일 SHA256 검증 (`_fxb & compile/sha256.json`) |
 | 3 | `quant_fp8.py` | FP8 변환, `mtp.*` 제거, F32 텐서를 BF16으로 |
 | 4 | `make_config.py` | 공식 27B FP8 스키마의 `quantization_config` 삽입 |
 | 5 | `check_fp8.py` | 텐서 구성과 형식 확인 |
@@ -178,4 +186,5 @@ carried state는 루프 안에서 F32 그대로입니다. 반올림은 청크 �
 - `npu/fxb_single_card.py`, `npu/build_fxb.sh`: 패치한 빌드
 - `npu/npu_common.py`: NPU 1장으로 `LLM` 생성 (`max_io_memory_mb`, 디코드 배칭 프로파일링 끔, 호스트 샘플링)
 - `npu/cpu_state_probe.py`: 프리필 직후 SSM/conv 상태를 바꿔 첫 디코드 토큰을 보는 CPU 실험
+- `_fxb & compile/`: FXB, 컴파일 캐시, SHA256 목록 (위 표)
 - `bench_logs/`: 단계별 로그. `*_noconvfix*`는 conv 수정 전, `08_build_fxb_attempt1_gdn_fail.log`은 1차 빌드 로그입니다.
