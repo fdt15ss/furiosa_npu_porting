@@ -1,0 +1,15 @@
+loaded
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+code: 28 prompt tokens, 25 NPU tokens
+  agree 25/25, largest gap 0.000
+korean: 26 prompt tokens, 11 NPU tokens
+  agree 11/11, largest gap 0.000
+reason: 37 prompt tokens, 64 NPU tokens
+  agree 64/64, largest gap 0.000
+long_200: 203 prompt tokens, 5 NPU tokens
+  pos 1: NPU '1' (rank 0), CPU top '0', gap 0.000 (CPU top logit 21.625)
+  agree 4/5, largest gap 0.000
+long_500: 503 prompt tokens, 28 NPU tokens
+  pos 3: NPU ' repeatedly' (rank 1), CPU top ' consists', gap 0.125 (CPU top logit 24.375)
+  agree 27/28, largest gap 0.125

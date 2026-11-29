@@ -1,0 +1,1583 @@
+hf_config from /root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/fxb_config/config.json {'hidden_size': 4096, 'intermediate_size': 12288, 'num_hidden_layers': 32, 'num_attention_heads': 16, 'num_key_value_heads': 4, 'linear_num_value_heads': 32} vision out 4096
+patched defaults 38
+[2m2026-11-29T10:24:15.945327849Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::metadata[0m[2m:[0m Using architecture Qwen3_5ForConditionalGeneration from config.json
+[2m2026-11-29T10:24:15.94540157Z[0m [33m WARN[0m [2mfuriosa_generator::engine::model_registry[0m[2m:[0m No exact model registry entry for architecture=Qwen3_5ForConditionalGeneration, hidden_size=4096, intermediate_size=12288, quant_method=Some("fp8"); falling back to nearest entry (hidden_size=5120, intermediate_size=17408, num_hidden_layers=None, quant_method=Some("fp8")). The selected bucket preset and parallel config are approximate.
+[2m2026-11-29T10:24:15.946270695Z[0m [32m INFO[0m [2mfuriosa_generator::engine::buckets[0m[2m:[0m computed bucket limits: max_executable_len=2048
+[2m2026-11-29T10:24:15.946380937Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build[0m[2m:[0m 
+  ──────────────────────────────────────────────────────────────────────────
+  Furiosa Executable Bundle - Build Summary  v2026.5.0-beta.3  2026-11-29 10:24:15
+  ──────────────────────────────────────────────────────────────────────────
+
+  ── Versions ─────────────────────────────────────────────────────────────
+    - furiosa-llm          2026.5.0-beta.3 (71bbd1333)
+    - furiosa-compiler     0.11.0-dev (5c8d4d6df9)
+
+  ── Config ───────────────────────────────────────────────────────────────
+    - model                fxb_config
+    - output_dir           /root/.cache/qwen35_work/qwen35-9b-1card-sdk5-p256.fxb
+    - output_format        fxb
+    - tcc                  /root/miniconda3/envs/porting/bin/furiosa-tcc
+    - max_model_len        2048
+    - optim_level          O3
+    - concurrency          4
+    - enable_collective_dq false
+    - kernel_module        furiosa.megakernels.qwen3_5
+    - component_modules    furiosa.kernels.qwen3_5
+
+  ── Model ────────────────────────────────────────────────────────────────
+    - model_type           qwen3_5
+    - architecture         Qwen3_5ForConditionalGeneration
+    - hidden_size          4096
+    - num_attention_heads  16
+    - vocab_size           248320
+    - intermediate_size    12288
+    - num_key_value_heads  4
+    - head_dim             256
+    - num_hidden_layers    32
+    - max_position_embeddings 262144
+    - quant_method         fp8
+
+  ── Parallelism ──────────────────────────────────────────────────────────
+    - tensor_parallel_size 8
+    - pipeline_parallel_size 1
+
+  ── Buckets (48 total, 109 kernels) ──────────────────────────────────────
+    - kv_cache_blocks      8192
+    - max_cache            1024
+    - mtp                  not included
+    - sampler              included
+    - tokenwise            [1, 128, 256]
+    - sampler              [1, 128, 256]
+    - vision_encoder (23):
+        - batch=1    num_patches=256
+        - batch=1    num_patches=400
+        - batch=1    num_patches=576
+        - batch=1    num_patches=784
+        - batch=1    num_patches=1024
+        - batch=1    num_patches=1600
+        - batch=1    num_patches=2304
+        - batch=1    num_patches=3136
+        - batch=1    num_patches=4096
+        - batch=1    num_patches=6400
+        - batch=1    num_patches=9216
+        - batch=1    num_patches=16384
+        - batch=2    num_patches=256
+        - batch=2    num_patches=400
+        - batch=2    num_patches=576
+        - batch=2    num_patches=784
+        - batch=2    num_patches=1024
+        - batch=2    num_patches=1600
+        - batch=2    num_patches=3136
+        - batch=2    num_patches=4096
+        - batch=2    num_patches=6400
+        - batch=2    num_patches=9216
+        - batch=2    num_patches=16384
+    - prefill (2):
+        - batch=1    attn=128      input_ids=128
+        - batch=1    attn=256      input_ids=256
+    - decode (1):
+        - batch=1    attn=2048     input_ids=1
+    - append (2):
+        - batch=1    attn=2048     input_ids=128
+        - batch=1    attn=2048     input_ids=256
+    - linear prefill (4):
+        - batch=1    seq_len=128
+        - batch=1    seq_len=256
+        - batch=1    seq_len=512
+        - batch=1    seq_len=1024
+    - linear decode (10):
+        - batch=1    seq_len=1
+        - batch=2    seq_len=1
+        - batch=4    seq_len=1
+        - batch=8    seq_len=1
+        - batch=16   seq_len=1
+        - batch=32   seq_len=1
+        - batch=64   seq_len=1
+        - batch=128  seq_len=1
+        - batch=256  seq_len=1
+        - batch=512  seq_len=1
+  ──────────────────────────────────────────────────────────────────────────
+
+[2m2026-11-29T10:24:15.946584721Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Generating 109 TCL kernels ...
+[2m2026-11-29T10:24:19.773579798Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Generated 109 TCL kernels successfully in 3.83s
+[2m2026-11-29T10:24:19.774499534Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m stage1 dependencies: 35 unique over 109 kernels (109 bypassed, 0 linked)
+[2m2026-11-29T10:24:19.777739461Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Compiling 35 stage1 dependencies ...
+[2m2026-11-29T10:24:24.781417021Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/35 (0%) | Running: 4 | CPU: 11% | Mem: 163.1/1007.4GB (16%)
+[2m2026-11-29T10:24:29.781722713Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/35 (0%) | Running: 4 | CPU: 19% | Mem: 164.5/1007.4GB (16%)
+[2m2026-11-29T10:24:34.781232474Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 18% | Mem: 166.7/1007.4GB (17%)
+[2m2026-11-29T10:24:39.781239269Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 20% | Mem: 167.8/1007.4GB (17%)
+[2m2026-11-29T10:24:44.780366964Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 20% | Mem: 169.8/1007.4GB (17%)
+[2m2026-11-29T10:24:49.781238787Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 14% | Mem: 175.3/1007.4GB (17%)
+[2m2026-11-29T10:24:54.781147862Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 12% | Mem: 181.7/1007.4GB (18%)
+[2m2026-11-29T10:24:59.781362601Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 14% | Mem: 184.4/1007.4GB (18%)
+[2m2026-11-29T10:25:04.784186248Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 19% | Mem: 185.1/1007.4GB (18%)
+[2m2026-11-29T10:25:09.783093448Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 20% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:25:14.781233668Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 18% | Mem: 185.0/1007.4GB (18%)
+[2m2026-11-29T10:25:19.781240166Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 19% | Mem: 185.1/1007.4GB (18%)
+[2m2026-11-29T10:25:24.784174651Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 1/35 (2%) | Running: 4 | CPU: 19% | Mem: 185.3/1007.4GB (18%)
+[2m2026-11-29T10:25:29.781368583Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 184.3/1007.4GB (18%)
+[2m2026-11-29T10:25:34.781323882Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 184.2/1007.4GB (18%)
+[2m2026-11-29T10:25:39.781305511Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 17% | Mem: 184.2/1007.4GB (18%)
+[2m2026-11-29T10:25:44.782166725Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 184.2/1007.4GB (18%)
+[2m2026-11-29T10:25:49.781150099Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 184.6/1007.4GB (18%)
+[2m2026-11-29T10:25:54.780778708Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 184.6/1007.4GB (18%)
+[2m2026-11-29T10:25:59.781229465Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:26:04.781218509Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:26:09.78124273Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 184.8/1007.4GB (18%)
+[2m2026-11-29T10:26:14.780880712Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 185.2/1007.4GB (18%)
+[2m2026-11-29T10:26:19.781244485Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 185.5/1007.4GB (18%)
+[2m2026-11-29T10:26:24.781171221Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 185.5/1007.4GB (18%)
+[2m2026-11-29T10:26:29.78244358Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 185.5/1007.4GB (18%)
+[2m2026-11-29T10:26:34.781255649Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 185.6/1007.4GB (18%)
+[2m2026-11-29T10:26:39.781239721Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 185.8/1007.4GB (18%)
+[2m2026-11-29T10:26:44.783169881Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 186.1/1007.4GB (18%)
+[2m2026-11-29T10:26:49.781239159Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 186.4/1007.4GB (19%)
+[2m2026-11-29T10:26:54.781246817Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 186.7/1007.4GB (19%)
+[2m2026-11-29T10:26:59.78232736Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 187.1/1007.4GB (19%)
+[2m2026-11-29T10:27:04.781104221Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 187.9/1007.4GB (19%)
+[2m2026-11-29T10:27:09.781228625Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 188.8/1007.4GB (19%)
+[2m2026-11-29T10:27:14.781237466Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 25% | Mem: 189.1/1007.4GB (19%)
+[2m2026-11-29T10:27:19.780261312Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 189.2/1007.4GB (19%)
+[2m2026-11-29T10:27:24.780676353Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 189.3/1007.4GB (19%)
+[2m2026-11-29T10:27:29.781932322Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 189.5/1007.4GB (19%)
+[2m2026-11-29T10:27:34.781280592Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 19% | Mem: 189.8/1007.4GB (19%)
+[2m2026-11-29T10:27:39.782065031Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 190.4/1007.4GB (19%)
+[2m2026-11-29T10:27:44.784364111Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 190.8/1007.4GB (19%)
+[2m2026-11-29T10:27:49.781223647Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 2/35 (5%) | Running: 4 | CPU: 20% | Mem: 191.5/1007.4GB (19%)
+[2m2026-11-29T10:27:54.780614102Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 185.8/1007.4GB (18%)
+[2m2026-11-29T10:27:59.786118669Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 186.2/1007.4GB (18%)
+[2m2026-11-29T10:28:04.781151629Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 186.5/1007.4GB (19%)
+[2m2026-11-29T10:28:09.780485211Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 186.9/1007.4GB (19%)
+[2m2026-11-29T10:28:14.781095616Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 188.2/1007.4GB (19%)
+[2m2026-11-29T10:28:19.781245116Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 188.6/1007.4GB (19%)
+[2m2026-11-29T10:28:24.782173521Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 188.9/1007.4GB (19%)
+[2m2026-11-29T10:28:29.780515136Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 20% | Mem: 188.8/1007.4GB (19%)
+[2m2026-11-29T10:28:34.781077313Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 20% | Mem: 188.9/1007.4GB (19%)
+[2m2026-11-29T10:28:39.781223459Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 189.1/1007.4GB (19%)
+[2m2026-11-29T10:28:44.784086705Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 19% | Mem: 189.6/1007.4GB (19%)
+[2m2026-11-29T10:28:49.781228883Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=···················] 3/35 (8%) | Running: 4 | CPU: 20% | Mem: 189.9/1007.4GB (19%)
+[2m2026-11-29T10:28:54.781686285Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 183.4/1007.4GB (18%)
+[2m2026-11-29T10:28:59.781125618Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 184.0/1007.4GB (18%)
+[2m2026-11-29T10:29:04.782157747Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:29:09.781115651Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 185.9/1007.4GB (18%)
+[2m2026-11-29T10:29:14.781516831Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 186.8/1007.4GB (19%)
+[2m2026-11-29T10:29:19.783435247Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 186.7/1007.4GB (19%)
+[2m2026-11-29T10:29:24.781227097Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 187.8/1007.4GB (19%)
+[2m2026-11-29T10:29:29.781242838Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 188.3/1007.4GB (19%)
+[2m2026-11-29T10:29:34.781211012Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 189.2/1007.4GB (19%)
+[2m2026-11-29T10:29:39.780482858Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 189.5/1007.4GB (19%)
+[2m2026-11-29T10:29:44.781158263Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 189.9/1007.4GB (19%)
+[2m2026-11-29T10:29:49.781223605Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 190.1/1007.4GB (19%)
+[2m2026-11-29T10:29:54.781253152Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 190.3/1007.4GB (19%)
+[2m2026-11-29T10:29:59.781243817Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 190.6/1007.4GB (19%)
+[2m2026-11-29T10:30:04.780925225Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 190.9/1007.4GB (19%)
+[2m2026-11-29T10:30:09.781215712Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 191.7/1007.4GB (19%)
+[2m2026-11-29T10:30:14.781246014Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 191.8/1007.4GB (19%)
+[2m2026-11-29T10:30:19.781237256Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 20% | Mem: 192.0/1007.4GB (19%)
+[2m2026-11-29T10:30:24.780375955Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 192.2/1007.4GB (19%)
+[2m2026-11-29T10:30:29.781481188Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 4/35 (11%) | Running: 4 | CPU: 19% | Mem: 192.3/1007.4GB (19%)
+[2m2026-11-29T10:30:34.781284641Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 16% | Mem: 189.9/1007.4GB (19%)
+[2m2026-11-29T10:30:39.78121778Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 15% | Mem: 190.6/1007.4GB (19%)
+[2m2026-11-29T10:30:44.781317976Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 15% | Mem: 191.4/1007.4GB (19%)
+[2m2026-11-29T10:30:49.781363675Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 15% | Mem: 192.1/1007.4GB (19%)
+[2m2026-11-29T10:30:54.781101344Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 13% | Mem: 192.9/1007.4GB (19%)
+[2m2026-11-29T10:30:59.781128783Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 14% | Mem: 193.2/1007.4GB (19%)
+[2m2026-11-29T10:31:04.783167911Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 13% | Mem: 193.1/1007.4GB (19%)
+[2m2026-11-29T10:31:09.781230421Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 15% | Mem: 193.0/1007.4GB (19%)
+[2m2026-11-29T10:31:14.780178103Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 6% | Mem: 179.3/1007.4GB (18%)
+[2m2026-11-29T10:31:19.781621384Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 179.4/1007.4GB (18%)
+[2m2026-11-29T10:31:24.781058691Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 179.5/1007.4GB (18%)
+[2m2026-11-29T10:31:29.781497993Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 179.7/1007.4GB (18%)
+[2m2026-11-29T10:31:34.78036697Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 179.8/1007.4GB (18%)
+[2m2026-11-29T10:31:39.780766442Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 179.9/1007.4GB (18%)
+[2m2026-11-29T10:31:44.782128401Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 180.1/1007.4GB (18%)
+[2m2026-11-29T10:31:49.78158687Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 180.1/1007.4GB (18%)
+[2m2026-11-29T10:31:54.781015171Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 179.7/1007.4GB (18%)
+[2m2026-11-29T10:31:59.781458811Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 180.3/1007.4GB (18%)
+[2m2026-11-29T10:32:04.780878568Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 180.6/1007.4GB (18%)
+[2m2026-11-29T10:32:09.781293835Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 181.0/1007.4GB (18%)
+[2m2026-11-29T10:32:14.78071186Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 183.2/1007.4GB (18%)
+[2m2026-11-29T10:32:19.781129406Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 184.2/1007.4GB (18%)
+[2m2026-11-29T10:32:24.781476867Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 183.9/1007.4GB (18%)
+[2m2026-11-29T10:32:29.780884488Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 4% | Mem: 183.2/1007.4GB (18%)
+[2m2026-11-29T10:32:34.781229561Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 18% | Mem: 183.4/1007.4GB (18%)
+[2m2026-11-29T10:32:39.781221995Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 183.5/1007.4GB (18%)
+[2m2026-11-29T10:32:44.781161846Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 183.6/1007.4GB (18%)
+[2m2026-11-29T10:32:49.781254927Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.3/1007.4GB (18%)
+[2m2026-11-29T10:32:54.781233006Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:32:59.781243593Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.3/1007.4GB (18%)
+[2m2026-11-29T10:33:04.780634121Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.2/1007.4GB (18%)
+[2m2026-11-29T10:33:09.781206357Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.6/1007.4GB (19%)
+[2m2026-11-29T10:33:14.781199465Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.6/1007.4GB (19%)
+[2m2026-11-29T10:33:19.781217314Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.5/1007.4GB (18%)
+[2m2026-11-29T10:33:24.781233525Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.5/1007.4GB (18%)
+[2m2026-11-29T10:33:29.781115655Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.0/1007.4GB (18%)
+[2m2026-11-29T10:33:34.781231182Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:33:39.781230649Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:33:44.783153601Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.8/1007.4GB (18%)
+[2m2026-11-29T10:33:49.780646166Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.8/1007.4GB (18%)
+[2m2026-11-29T10:33:54.781215344Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.8/1007.4GB (18%)
+[2m2026-11-29T10:33:59.781251218Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.7/1007.4GB (18%)
+[2m2026-11-29T10:34:04.781241096Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.7/1007.4GB (18%)
+[2m2026-11-29T10:34:09.781256851Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.2/1007.4GB (18%)
+[2m2026-11-29T10:34:14.781061848Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.3/1007.4GB (18%)
+[2m2026-11-29T10:34:19.781231418Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.5/1007.4GB (18%)
+[2m2026-11-29T10:34:24.782142606Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.8/1007.4GB (18%)
+[2m2026-11-29T10:34:29.781237813Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.0/1007.4GB (18%)
+[2m2026-11-29T10:34:34.780590621Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.2/1007.4GB (18%)
+[2m2026-11-29T10:34:39.781250618Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.3/1007.4GB (18%)
+[2m2026-11-29T10:34:44.781250194Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.4/1007.4GB (18%)
+[2m2026-11-29T10:34:49.781245018Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.6/1007.4GB (18%)
+[2m2026-11-29T10:34:54.783167312Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.8/1007.4GB (18%)
+[2m2026-11-29T10:34:59.781006311Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.2/1007.4GB (18%)
+[2m2026-11-29T10:35:04.781189237Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.2/1007.4GB (18%)
+[2m2026-11-29T10:35:09.781236171Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.2/1007.4GB (18%)
+[2m2026-11-29T10:35:14.784168382Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.1/1007.4GB (18%)
+[2m2026-11-29T10:35:19.780529511Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.1/1007.4GB (18%)
+[2m2026-11-29T10:35:24.781199949Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.1/1007.4GB (18%)
+[2m2026-11-29T10:35:29.781215809Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.1/1007.4GB (18%)
+[2m2026-11-29T10:35:34.786128218Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.1/1007.4GB (18%)
+[2m2026-11-29T10:35:39.781255607Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 186.2/1007.4GB (18%)
+[2m2026-11-29T10:35:44.785179166Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.6/1007.4GB (18%)
+[2m2026-11-29T10:35:49.781238935Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.6/1007.4GB (18%)
+[2m2026-11-29T10:35:54.781245881Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 19% | Mem: 184.8/1007.4GB (18%)
+[2m2026-11-29T10:35:59.7812385Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:36:04.783175384Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.0/1007.4GB (18%)
+[2m2026-11-29T10:36:09.781254492Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.2/1007.4GB (18%)
+[2m2026-11-29T10:36:14.781243986Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.3/1007.4GB (18%)
+[2m2026-11-29T10:36:19.781254636Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.5/1007.4GB (18%)
+[2m2026-11-29T10:36:24.783166581Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.6/1007.4GB (18%)
+[2m2026-11-29T10:36:29.780932287Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 20% | Mem: 185.7/1007.4GB (18%)
+[2m2026-11-29T10:36:34.78122211Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 5/35 (14%) | Running: 4 | CPU: 19% | Mem: 185.9/1007.4GB (18%)
+[2m2026-11-29T10:36:39.781254255Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===·················] 6/35 (17%) | Running: 4 | CPU: 20% | Mem: 179.7/1007.4GB (18%)
+[2m2026-11-29T10:36:44.782573268Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===·················] 6/35 (17%) | Running: 4 | CPU: 20% | Mem: 179.9/1007.4GB (18%)
+[2m2026-11-29T10:36:49.780426534Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===·················] 6/35 (17%) | Running: 4 | CPU: 20% | Mem: 180.1/1007.4GB (18%)
+[2m2026-11-29T10:36:54.781249565Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===·················] 6/35 (17%) | Running: 4 | CPU: 20% | Mem: 180.2/1007.4GB (18%)
+[2m2026-11-29T10:36:59.7812545Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===·················] 6/35 (17%) | Running: 4 | CPU: 20% | Mem: 180.3/1007.4GB (18%)
+[2m2026-11-29T10:37:04.781176453Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 20% | Mem: 180.0/1007.4GB (18%)
+[2m2026-11-29T10:37:09.781249597Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 20% | Mem: 180.1/1007.4GB (18%)
+[2m2026-11-29T10:37:14.780871573Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 20% | Mem: 180.2/1007.4GB (18%)
+[2m2026-11-29T10:37:19.78126156Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 20% | Mem: 180.2/1007.4GB (18%)
+[2m2026-11-29T10:37:24.780665472Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 8% | Mem: 180.6/1007.4GB (18%)
+[2m2026-11-29T10:37:29.78118438Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 18% | Mem: 180.9/1007.4GB (18%)
+[2m2026-11-29T10:37:34.781224902Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 18% | Mem: 181.2/1007.4GB (18%)
+[2m2026-11-29T10:37:39.7835377Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 18% | Mem: 181.5/1007.4GB (18%)
+[2m2026-11-29T10:37:44.781134645Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 7/35 (20%) | Running: 4 | CPU: 18% | Mem: 181.8/1007.4GB (18%)
+[2m2026-11-29T10:37:49.780766683Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 6% | Mem: 173.7/1007.4GB (17%)
+[2m2026-11-29T10:37:54.781243735Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 19% | Mem: 174.0/1007.4GB (17%)
+[2m2026-11-29T10:37:59.780806135Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 174.4/1007.4GB (17%)
+[2m2026-11-29T10:38:04.78122596Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 13% | Mem: 175.2/1007.4GB (17%)
+[2m2026-11-29T10:38:09.780843425Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 17% | Mem: 175.3/1007.4GB (17%)
+[2m2026-11-29T10:38:14.781246134Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 18% | Mem: 175.4/1007.4GB (17%)
+[2m2026-11-29T10:38:19.78123023Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 19% | Mem: 175.8/1007.4GB (17%)
+[2m2026-11-29T10:38:24.782298975Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 19% | Mem: 176.3/1007.4GB (17%)
+[2m2026-11-29T10:38:29.781217521Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 19% | Mem: 175.9/1007.4GB (17%)
+[2m2026-11-29T10:38:34.781250567Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 19% | Mem: 175.2/1007.4GB (17%)
+[2m2026-11-29T10:38:39.781254037Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 19% | Mem: 174.9/1007.4GB (17%)
+[2m2026-11-29T10:38:44.78122364Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 175.1/1007.4GB (17%)
+[2m2026-11-29T10:38:49.781211978Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 175.4/1007.4GB (17%)
+[2m2026-11-29T10:38:54.783739129Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 175.7/1007.4GB (17%)
+[2m2026-11-29T10:38:59.781234018Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 175.9/1007.4GB (17%)
+[2m2026-11-29T10:39:04.784157386Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 176.1/1007.4GB (17%)
+[2m2026-11-29T10:39:09.781115776Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 176.3/1007.4GB (18%)
+[2m2026-11-29T10:39:14.784160576Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 176.6/1007.4GB (18%)
+[2m2026-11-29T10:39:19.781229642Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 177.4/1007.4GB (18%)
+[2m2026-11-29T10:39:24.7812545Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 177.9/1007.4GB (18%)
+[2m2026-11-29T10:39:29.781792203Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 178.1/1007.4GB (18%)
+[2m2026-11-29T10:39:34.784158342Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 178.3/1007.4GB (18%)
+[2m2026-11-29T10:39:39.781255275Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 178.5/1007.4GB (18%)
+[2m2026-11-29T10:39:44.785166059Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 177.9/1007.4GB (18%)
+[2m2026-11-29T10:39:49.781224964Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 178.0/1007.4GB (18%)
+[2m2026-11-29T10:39:54.781126098Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 178.2/1007.4GB (18%)
+[2m2026-11-29T10:39:59.784175697Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 178.3/1007.4GB (18%)
+[2m2026-11-29T10:40:04.782885505Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 23% | Mem: 178.5/1007.4GB (18%)
+[2m2026-11-29T10:40:09.782992424Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 178.6/1007.4GB (18%)
+[2m2026-11-29T10:40:14.781317739Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 178.8/1007.4GB (18%)
+[2m2026-11-29T10:40:19.781249204Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 8/35 (22%) | Running: 4 | CPU: 20% | Mem: 179.2/1007.4GB (18%)
+[2m2026-11-29T10:40:24.781174333Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 174.4/1007.4GB (17%)
+[2m2026-11-29T10:40:29.781257218Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 175.0/1007.4GB (17%)
+[2m2026-11-29T10:40:34.781250415Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 175.7/1007.4GB (17%)
+[2m2026-11-29T10:40:39.781084438Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 176.0/1007.4GB (17%)
+[2m2026-11-29T10:40:44.784171243Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 176.1/1007.4GB (17%)
+[2m2026-11-29T10:40:49.783163658Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 176.3/1007.4GB (18%)
+[2m2026-11-29T10:40:54.781235071Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 176.7/1007.4GB (18%)
+[2m2026-11-29T10:40:59.780580446Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 177.0/1007.4GB (18%)
+[2m2026-11-29T10:41:04.78118133Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 177.4/1007.4GB (18%)
+[2m2026-11-29T10:41:09.781245334Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 177.9/1007.4GB (18%)
+[2m2026-11-29T10:41:14.781245893Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 178.4/1007.4GB (18%)
+[2m2026-11-29T10:41:19.781247822Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 179.4/1007.4GB (18%)
+[2m2026-11-29T10:41:24.781037036Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 179.5/1007.4GB (18%)
+[2m2026-11-29T10:41:29.781240019Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 179.7/1007.4GB (18%)
+[2m2026-11-29T10:41:34.78318365Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 178.7/1007.4GB (18%)
+[2m2026-11-29T10:41:39.781246751Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 178.9/1007.4GB (18%)
+[2m2026-11-29T10:41:44.781048539Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 179.0/1007.4GB (18%)
+[2m2026-11-29T10:41:49.782392228Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 178.7/1007.4GB (18%)
+[2m2026-11-29T10:41:54.781244255Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 19% | Mem: 178.8/1007.4GB (18%)
+[2m2026-11-29T10:41:59.78049922Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 20% | Mem: 179.0/1007.4GB (18%)
+[2m2026-11-29T10:42:04.781263511Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 9/35 (25%) | Running: 4 | CPU: 19% | Mem: 179.7/1007.4GB (18%)
+[2m2026-11-29T10:42:09.780949478Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 174.7/1007.4GB (17%)
+[2m2026-11-29T10:42:14.781268049Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 174.7/1007.4GB (17%)
+[2m2026-11-29T10:42:19.783601415Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 174.7/1007.4GB (17%)
+[2m2026-11-29T10:42:24.783192985Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 23% | Mem: 175.0/1007.4GB (17%)
+[2m2026-11-29T10:42:29.783174035Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 175.2/1007.4GB (17%)
+[2m2026-11-29T10:42:34.783171719Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 175.4/1007.4GB (17%)
+[2m2026-11-29T10:42:39.781265394Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 175.6/1007.4GB (17%)
+[2m2026-11-29T10:42:44.781258551Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 175.9/1007.4GB (17%)
+[2m2026-11-29T10:42:49.780655694Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 176.2/1007.4GB (17%)
+[2m2026-11-29T10:42:54.781248338Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 176.1/1007.4GB (17%)
+[2m2026-11-29T10:42:59.781271869Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 176.6/1007.4GB (18%)
+[2m2026-11-29T10:43:04.784180598Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 177.1/1007.4GB (18%)
+[2m2026-11-29T10:43:09.781253736Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 177.6/1007.4GB (18%)
+[2m2026-11-29T10:43:14.780602849Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 178.3/1007.4GB (18%)
+[2m2026-11-29T10:43:19.781240061Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 178.8/1007.4GB (18%)
+[2m2026-11-29T10:43:24.781250569Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 179.4/1007.4GB (18%)
+[2m2026-11-29T10:43:29.783172378Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 180.0/1007.4GB (18%)
+[2m2026-11-29T10:43:34.78523932Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 180.6/1007.4GB (18%)
+[2m2026-11-29T10:43:39.78125716Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 181.1/1007.4GB (18%)
+[2m2026-11-29T10:43:44.781187259Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 181.6/1007.4GB (18%)
+[2m2026-11-29T10:43:49.781220136Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 182.4/1007.4GB (18%)
+[2m2026-11-29T10:43:54.784247941Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 183.1/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      15m 0s  full_in_broadcast
+
+[2m2026-11-29T10:43:59.781402728Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 183.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      15m 5s  full_in_broadcast
+
+[2m2026-11-29T10:44:04.781257183Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 183.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 10s  full_in_broadcast
+
+[2m2026-11-29T10:44:09.78125632Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 183.8/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 15s  full_in_broadcast
+
+[2m2026-11-29T10:44:14.781261025Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 183.9/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 20s  full_in_broadcast
+
+[2m2026-11-29T10:44:19.781254674Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 184.0/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 25s  full_in_broadcast
+
+[2m2026-11-29T10:44:24.782172657Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 184.2/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 30s  full_in_broadcast
+
+[2m2026-11-29T10:44:29.781235887Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 184.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 35s  full_in_broadcast
+
+[2m2026-11-29T10:44:34.781312075Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 184.8/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 40s  full_in_broadcast
+
+[2m2026-11-29T10:44:39.783889615Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 185.0/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 45s  full_in_broadcast
+
+[2m2026-11-29T10:44:44.783176393Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 185.0/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 50s  full_in_broadcast
+
+[2m2026-11-29T10:44:49.781253045Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 185.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 55s  full_in_broadcast
+
+[2m2026-11-29T10:44:54.784152341Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 185.6/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      16m 0s  full_in_broadcast
+
+[2m2026-11-29T10:44:59.78318362Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 185.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      16m 5s  full_in_broadcast
+
+[2m2026-11-29T10:45:04.785194427Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 185.9/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 10s  full_in_broadcast
+
+[2m2026-11-29T10:45:09.780523293Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 10/35 (28%) | Running: 4 | CPU: 20% | Mem: 184.2/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 15s  full_in_broadcast
+
+[2m2026-11-29T10:45:14.781262653Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 11/35 (31%) | Running: 4 | CPU: 20% | Mem: 179.5/1007.4GB (18%)
+[2m2026-11-29T10:45:19.781252089Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 11/35 (31%) | Running: 4 | CPU: 20% | Mem: 180.2/1007.4GB (18%)
+[2m2026-11-29T10:45:24.783177953Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 11/35 (31%) | Running: 4 | CPU: 20% | Mem: 181.1/1007.4GB (18%)
+[2m2026-11-29T10:45:29.781270988Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 12/35 (34%) | Running: 4 | CPU: 20% | Mem: 176.5/1007.4GB (18%)
+[2m2026-11-29T10:45:34.781140114Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 12/35 (34%) | Running: 4 | CPU: 20% | Mem: 177.2/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      15m 3s  full_in_broadcast
+
+[2m2026-11-29T10:45:39.781267326Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 12/35 (34%) | Running: 4 | CPU: 20% | Mem: 177.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      15m 8s  full_in_broadcast
+
+[2m2026-11-29T10:45:44.782113448Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 12/35 (34%) | Running: 4 | CPU: 19% | Mem: 178.4/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 13s  full_in_broadcast
+
+[2m2026-11-29T10:45:49.781078838Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 18% | Mem: 179.4/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 18s  full_in_broadcast
+
+[2m2026-11-29T10:45:54.78066871Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 12% | Mem: 180.9/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 23s  full_in_broadcast
+
+[2m2026-11-29T10:45:59.781255592Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 182.0/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 28s  full_in_broadcast
+
+[2m2026-11-29T10:46:04.78126349Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 183.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 33s  full_in_broadcast
+
+[2m2026-11-29T10:46:09.781241807Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 18% | Mem: 185.8/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 38s  full_in_broadcast
+
+[2m2026-11-29T10:46:14.781094847Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 18% | Mem: 186.1/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 43s  full_in_broadcast
+
+[2m2026-11-29T10:46:19.781678233Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 186.5/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 48s  full_in_broadcast
+
+[2m2026-11-29T10:46:24.78117955Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 186.7/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 53s  full_in_broadcast
+
+[2m2026-11-29T10:46:29.783721064Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 187.4/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 58s  full_in_broadcast
+
+[2m2026-11-29T10:46:34.781013504Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 18% | Mem: 187.5/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      16m 3s  full_in_broadcast
+
+[2m2026-11-29T10:46:39.782407182Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 187.6/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      16m 8s  full_in_broadcast
+
+[2m2026-11-29T10:46:44.781262119Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 187.7/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 13s  full_in_broadcast
+
+[2m2026-11-29T10:46:49.781251757Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 187.9/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 18s  full_in_broadcast
+
+[2m2026-11-29T10:46:54.782182904Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 188.2/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 23s  full_in_broadcast
+
+[2m2026-11-29T10:46:59.781253954Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 19% | Mem: 188.7/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 28s  full_in_broadcast
+
+[2m2026-11-29T10:47:04.781013795Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 20% | Mem: 188.7/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 33s  full_in_broadcast
+
+[2m2026-11-29T10:47:09.780559477Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 20% | Mem: 189.3/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 38s  full_in_broadcast
+
+[2m2026-11-29T10:47:14.785172376Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 20% | Mem: 188.8/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 43s  full_in_broadcast
+
+[2m2026-11-29T10:47:19.783189243Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 13/35 (37%) | Running: 4 | CPU: 20% | Mem: 188.8/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 48s  full_in_broadcast
+
+[2m2026-11-29T10:47:24.781184714Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 180.9/1007.4GB (18%)
+[2m2026-11-29T10:47:29.781260003Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 181.0/1007.4GB (18%)
+[2m2026-11-29T10:47:34.784167972Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 181.2/1007.4GB (18%)
+[2m2026-11-29T10:47:39.783167737Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 181.3/1007.4GB (18%)
+[2m2026-11-29T10:47:44.783174355Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 181.5/1007.4GB (18%)
+[2m2026-11-29T10:47:49.781005046Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 181.7/1007.4GB (18%)
+[2m2026-11-29T10:47:54.781253244Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 181.8/1007.4GB (18%)
+[2m2026-11-29T10:47:59.781235127Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 181.9/1007.4GB (18%)
+[2m2026-11-29T10:48:04.781210474Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 19% | Mem: 182.0/1007.4GB (18%)
+[2m2026-11-29T10:48:09.780499916Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 17% | Mem: 182.1/1007.4GB (18%)
+[2m2026-11-29T10:48:14.780520312Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 6% | Mem: 182.4/1007.4GB (18%)
+[2m2026-11-29T10:48:19.781279791Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 6% | Mem: 183.2/1007.4GB (18%)
+[2m2026-11-29T10:48:24.782312187Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 6% | Mem: 183.4/1007.4GB (18%)
+[2m2026-11-29T10:48:29.78043237Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 6% | Mem: 183.6/1007.4GB (18%)
+[2m2026-11-29T10:48:34.782169001Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 10% | Mem: 184.0/1007.4GB (18%)
+[2m2026-11-29T10:48:39.783153874Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 20% | Mem: 184.3/1007.4GB (18%)
+[2m2026-11-29T10:48:44.780717373Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 14/35 (40%) | Running: 4 | CPU: 18% | Mem: 183.8/1007.4GB (18%)
+[2m2026-11-29T10:48:49.781694023Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 16/35 (45%) | Running: 4 | CPU: 14% | Mem: 183.6/1007.4GB (18%)
+[2m2026-11-29T10:48:54.780634955Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 16/35 (45%) | Running: 4 | CPU: 16% | Mem: 183.9/1007.4GB (18%)
+[2m2026-11-29T10:48:59.78125237Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 18% | Mem: 183.8/1007.4GB (18%)
+[2m2026-11-29T10:49:04.782166652Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 184.3/1007.4GB (18%)
+[2m2026-11-29T10:49:09.781243603Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 184.3/1007.4GB (18%)
+[2m2026-11-29T10:49:14.781240632Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 184.3/1007.4GB (18%)
+[2m2026-11-29T10:49:19.780877298Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 184.4/1007.4GB (18%)
+[2m2026-11-29T10:49:24.781230566Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 184.6/1007.4GB (18%)
+[2m2026-11-29T10:49:29.781241076Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 184.7/1007.4GB (18%)
+[2m2026-11-29T10:49:34.781252019Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 184.9/1007.4GB (18%)
+[2m2026-11-29T10:49:39.781362214Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 185.3/1007.4GB (18%)
+[2m2026-11-29T10:49:44.781170945Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 185.4/1007.4GB (18%)
+[2m2026-11-29T10:49:49.781246204Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 185.5/1007.4GB (18%)
+[2m2026-11-29T10:49:54.781622961Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 11% | Mem: 186.5/1007.4GB (19%)
+[2m2026-11-29T10:49:59.781230543Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 17% | Mem: 186.6/1007.4GB (19%)
+[2m2026-11-29T10:50:04.780783896Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 186.7/1007.4GB (19%)
+[2m2026-11-29T10:50:09.781226625Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 187.3/1007.4GB (19%)
+[2m2026-11-29T10:50:14.781241357Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 187.1/1007.4GB (19%)
+[2m2026-11-29T10:50:19.781228184Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 187.2/1007.4GB (19%)
+[2m2026-11-29T10:50:24.781354275Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 187.1/1007.4GB (19%)
+[2m2026-11-29T10:50:29.781235674Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 16% | Mem: 186.4/1007.4GB (19%)
+[2m2026-11-29T10:50:34.781242365Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 19% | Mem: 187.0/1007.4GB (19%)
+[2m2026-11-29T10:50:39.781259232Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 187.4/1007.4GB (19%)
+[2m2026-11-29T10:50:44.784262183Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 187.6/1007.4GB (19%)
+[2m2026-11-29T10:50:49.780745617Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 17/35 (48%) | Running: 4 | CPU: 20% | Mem: 187.9/1007.4GB (19%)
+[2m2026-11-29T10:50:54.78126627Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==========··········] 18/35 (51%) | Running: 4 | CPU: 19% | Mem: 186.5/1007.4GB (19%)
+[2m2026-11-29T10:50:59.781259259Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==========··········] 18/35 (51%) | Running: 4 | CPU: 20% | Mem: 187.1/1007.4GB (19%)
+[2m2026-11-29T10:51:04.783190574Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==========··········] 18/35 (51%) | Running: 4 | CPU: 19% | Mem: 187.4/1007.4GB (19%)
+[2m2026-11-29T10:51:09.781244989Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==========··········] 18/35 (51%) | Running: 4 | CPU: 19% | Mem: 187.1/1007.4GB (19%)
+[2m2026-11-29T10:51:14.781324639Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==========··········] 18/35 (51%) | Running: 4 | CPU: 19% | Mem: 187.9/1007.4GB (19%)
+[2m2026-11-29T10:51:19.78123829Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==========··········] 18/35 (51%) | Running: 4 | CPU: 20% | Mem: 188.8/1007.4GB (19%)
+[2m2026-11-29T10:51:24.781247504Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===========·········] 20/35 (57%) | Running: 4 | CPU: 15% | Mem: 187.3/1007.4GB (19%)
+[2m2026-11-29T10:51:29.781185417Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===========·········] 20/35 (57%) | Running: 4 | CPU: 19% | Mem: 188.5/1007.4GB (19%)
+[2m2026-11-29T10:51:34.780852345Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===========·········] 20/35 (57%) | Running: 4 | CPU: 14% | Mem: 189.2/1007.4GB (19%)
+[2m2026-11-29T10:51:39.781894703Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===========·········] 20/35 (57%) | Running: 4 | CPU: 19% | Mem: 189.8/1007.4GB (19%)
+[2m2026-11-29T10:51:44.782780435Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 189.9/1007.4GB (19%)
+[2m2026-11-29T10:51:49.781220857Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 18% | Mem: 190.6/1007.4GB (19%)
+[2m2026-11-29T10:51:54.78271282Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 18% | Mem: 191.3/1007.4GB (19%)
+[2m2026-11-29T10:51:59.78081765Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 191.8/1007.4GB (19%)
+[2m2026-11-29T10:52:04.781251782Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 192.2/1007.4GB (19%)
+[2m2026-11-29T10:52:09.781252136Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 192.5/1007.4GB (19%)
+[2m2026-11-29T10:52:14.781261067Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 193.0/1007.4GB (19%)
+[2m2026-11-29T10:52:19.78215991Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 193.2/1007.4GB (19%)
+[2m2026-11-29T10:52:24.782161147Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 193.7/1007.4GB (19%)
+[2m2026-11-29T10:52:29.781000643Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 194.2/1007.4GB (19%)
+[2m2026-11-29T10:52:34.781242613Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 194.5/1007.4GB (19%)
+[2m2026-11-29T10:52:39.781265567Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 194.8/1007.4GB (19%)
+[2m2026-11-29T10:52:44.784132179Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 195.0/1007.4GB (19%)
+[2m2026-11-29T10:52:49.780588311Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 195.2/1007.4GB (19%)
+[2m2026-11-29T10:52:54.780651043Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 195.5/1007.4GB (19%)
+[2m2026-11-29T10:52:59.781444695Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 195.9/1007.4GB (19%)
+[2m2026-11-29T10:53:04.780543731Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 196.8/1007.4GB (20%)
+[2m2026-11-29T10:53:09.781230743Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 197.0/1007.4GB (20%)
+[2m2026-11-29T10:53:14.781259036Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 197.9/1007.4GB (20%)
+[2m2026-11-29T10:53:19.78062355Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 198.4/1007.4GB (20%)
+[2m2026-11-29T10:53:24.781267603Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 198.8/1007.4GB (20%)
+[2m2026-11-29T10:53:29.781098471Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 199.2/1007.4GB (20%)
+[2m2026-11-29T10:53:34.781261906Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 199.6/1007.4GB (20%)
+[2m2026-11-29T10:53:39.782631526Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 200.2/1007.4GB (20%)
+[2m2026-11-29T10:53:44.782156616Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 201.3/1007.4GB (20%)
+[2m2026-11-29T10:53:49.785001051Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 202.0/1007.4GB (20%)
+[2m2026-11-29T10:53:54.781196504Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 204.0/1007.4GB (20%)
+[2m2026-11-29T10:53:59.784125174Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 205.7/1007.4GB (20%)
+[2m2026-11-29T10:54:04.781398711Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 207.4/1007.4GB (21%)
+[2m2026-11-29T10:54:09.783107138Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 209.2/1007.4GB (21%)
+[2m2026-11-29T10:54:14.781462453Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 18% | Mem: 211.5/1007.4GB (21%)
+[2m2026-11-29T10:54:19.780381566Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 211.8/1007.4GB (21%)
+[2m2026-11-29T10:54:24.78213979Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 212.1/1007.4GB (21%)
+[2m2026-11-29T10:54:29.781206764Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 212.4/1007.4GB (21%)
+[2m2026-11-29T10:54:34.780461769Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 212.7/1007.4GB (21%)
+[2m2026-11-29T10:54:39.781213377Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 212.9/1007.4GB (21%)
+[2m2026-11-29T10:54:44.781637917Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 213.1/1007.4GB (21%)
+[2m2026-11-29T10:54:49.781238974Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 213.7/1007.4GB (21%)
+[2m2026-11-29T10:54:54.781224109Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 214.5/1007.4GB (21%)
+[2m2026-11-29T10:54:59.780846932Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 215.0/1007.4GB (21%)
+[2m2026-11-29T10:55:04.781176615Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 215.7/1007.4GB (21%)
+[2m2026-11-29T10:55:09.781226095Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 216.4/1007.4GB (21%)
+[2m2026-11-29T10:55:14.784150586Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 217.3/1007.4GB (22%)
+[2m2026-11-29T10:55:19.780411793Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 20% | Mem: 218.5/1007.4GB (22%)
+[2m2026-11-29T10:55:24.780388707Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 21/35 (60%) | Running: 4 | CPU: 19% | Mem: 218.1/1007.4GB (22%)
+[2m2026-11-29T10:55:29.781202837Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 209.8/1007.4GB (21%)
+[2m2026-11-29T10:55:34.781227703Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 17% | Mem: 210.8/1007.4GB (21%)
+[2m2026-11-29T10:55:39.781241334Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 211.3/1007.4GB (21%)
+[2m2026-11-29T10:55:44.781006165Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 211.4/1007.4GB (21%)
+[2m2026-11-29T10:55:49.782522487Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 20% | Mem: 211.5/1007.4GB (21%)
+[2m2026-11-29T10:55:54.780807905Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 20% | Mem: 211.7/1007.4GB (21%)
+[2m2026-11-29T10:55:59.781221397Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 20% | Mem: 211.8/1007.4GB (21%)
+[2m2026-11-29T10:56:04.781087092Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 211.9/1007.4GB (21%)
+[2m2026-11-29T10:56:09.781213168Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 212.2/1007.4GB (21%)
+[2m2026-11-29T10:56:14.78657929Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 212.4/1007.4GB (21%)
+[2m2026-11-29T10:56:19.781251919Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 20% | Mem: 212.7/1007.4GB (21%)
+[2m2026-11-29T10:56:24.784184175Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 20% | Mem: 213.0/1007.4GB (21%)
+[2m2026-11-29T10:56:29.781256381Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 20% | Mem: 213.2/1007.4GB (21%)
+[2m2026-11-29T10:56:34.781191032Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 213.4/1007.4GB (21%)
+[2m2026-11-29T10:56:39.783381541Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 213.8/1007.4GB (21%)
+[2m2026-11-29T10:56:44.781247514Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 19% | Mem: 214.8/1007.4GB (21%)
+[2m2026-11-29T10:56:49.782174861Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 20% | Mem: 215.3/1007.4GB (21%)
+[2m2026-11-29T10:56:54.780446659Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 22/35 (62%) | Running: 4 | CPU: 18% | Mem: 206.2/1007.4GB (20%)
+[2m2026-11-29T10:56:59.781031262Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=============·······] 24/35 (68%) | Running: 4 | CPU: 17% | Mem: 202.1/1007.4GB (20%)
+[2m2026-11-29T10:57:04.781238789Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==============······] 25/35 (71%) | Running: 4 | CPU: 19% | Mem: 198.7/1007.4GB (20%)
+[2m2026-11-29T10:57:09.781262642Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==============······] 26/35 (74%) | Running: 4 | CPU: 18% | Mem: 198.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      15m 3s  mlp_broadcast
+
+[2m2026-11-29T10:57:14.78125011Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 27/35 (77%) | Running: 4 | CPU: 17% | Mem: 198.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      15m 8s  mlp_broadcast
+
+[2m2026-11-29T10:57:19.781254755Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 27/35 (77%) | Running: 4 | CPU: 18% | Mem: 199.1/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 13s  mlp_broadcast
+
+[2m2026-11-29T10:57:24.781258554Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 27/35 (77%) | Running: 4 | CPU: 19% | Mem: 199.1/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 18s  mlp_broadcast
+
+[2m2026-11-29T10:57:29.780511508Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 27/35 (77%) | Running: 4 | CPU: 19% | Mem: 199.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 23s  mlp_broadcast
+
+[2m2026-11-29T10:57:34.781245003Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 27/35 (77%) | Running: 4 | CPU: 19% | Mem: 199.6/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 28s  mlp_broadcast
+
+[2m2026-11-29T10:57:39.783181764Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 27/35 (77%) | Running: 4 | CPU: 19% | Mem: 199.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 33s  mlp_broadcast
+
+[2m2026-11-29T10:57:44.783875663Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 27/35 (77%) | Running: 4 | CPU: 19% | Mem: 199.9/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 38s  mlp_broadcast
+
+[2m2026-11-29T10:57:49.781251314Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 27/35 (77%) | Running: 4 | CPU: 19% | Mem: 200.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 43s  mlp_broadcast
+
+[2m2026-11-29T10:57:54.781138834Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 28/35 (80%) | Running: 4 | CPU: 19% | Mem: 199.9/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 48s  mlp_broadcast
+
+[2m2026-11-29T10:57:59.781264596Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 28/35 (80%) | Running: 4 | CPU: 19% | Mem: 200.5/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 53s  mlp_broadcast
+
+[2m2026-11-29T10:58:04.784738405Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 28/35 (80%) | Running: 4 | CPU: 19% | Mem: 201.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     15m 58s  mlp_broadcast
+
+[2m2026-11-29T10:58:09.782532937Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 28/35 (80%) | Running: 4 | CPU: 19% | Mem: 201.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      16m 3s  mlp_broadcast
+
+[2m2026-11-29T10:58:14.781244775Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 28/35 (80%) | Running: 4 | CPU: 19% | Mem: 202.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      16m 8s  mlp_broadcast
+
+[2m2026-11-29T10:58:19.781241786Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 28/35 (80%) | Running: 4 | CPU: 20% | Mem: 202.1/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 13s  mlp_broadcast
+
+[2m2026-11-29T10:58:24.781420693Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 29/35 (82%) | Running: 4 | CPU: 18% | Mem: 200.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 18s  mlp_broadcast
+
+[2m2026-11-29T10:58:29.781255492Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 18% | Mem: 201.0/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 23s  mlp_broadcast
+
+[2m2026-11-29T10:58:34.781256936Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 17% | Mem: 201.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 28s  mlp_broadcast
+
+[2m2026-11-29T10:58:39.781116522Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 19% | Mem: 201.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 33s  mlp_broadcast
+
+[2m2026-11-29T10:58:44.780622796Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 19% | Mem: 202.0/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 38s  mlp_broadcast
+
+[2m2026-11-29T10:58:49.781275786Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 19% | Mem: 201.0/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 43s  mlp_broadcast
+
+[2m2026-11-29T10:58:54.781814135Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 19% | Mem: 201.3/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 48s  mlp_broadcast
+
+[2m2026-11-29T10:58:59.780786897Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 19% | Mem: 201.6/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 53s  mlp_broadcast
+
+[2m2026-11-29T10:59:04.783176749Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 19% | Mem: 200.9/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     16m 58s  mlp_broadcast
+
+[2m2026-11-29T10:59:09.781013736Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 19% | Mem: 201.6/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      17m 3s  mlp_broadcast
+
+[2m2026-11-29T10:59:14.781016687Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 19% | Mem: 200.6/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      17m 8s  mlp_broadcast
+
+[2m2026-11-29T10:59:19.780815384Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 30/35 (85%) | Running: 4 | CPU: 20% | Mem: 199.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 13s  mlp_broadcast
+
+[2m2026-11-29T10:59:24.781250595Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 200.1/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 18s  mlp_broadcast
+
+[2m2026-11-29T10:59:29.780548389Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 200.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 23s  mlp_broadcast
+
+[2m2026-11-29T10:59:34.783189029Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 200.5/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 28s  mlp_broadcast
+
+[2m2026-11-29T10:59:39.78127232Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 200.9/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 33s  mlp_broadcast
+
+[2m2026-11-29T10:59:44.783546134Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 200.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 38s  mlp_broadcast
+
+[2m2026-11-29T10:59:49.780717753Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 201.0/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 43s  mlp_broadcast
+
+[2m2026-11-29T10:59:54.784194709Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 201.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 48s  mlp_broadcast
+
+[2m2026-11-29T10:59:59.781274793Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 201.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 53s  mlp_broadcast
+
+[2m2026-11-29T11:00:04.780577965Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 201.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     17m 58s  mlp_broadcast
+
+[2m2026-11-29T11:00:09.780575336Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 31/35 (88%) | Running: 4 | CPU: 20% | Mem: 201.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      18m 3s  mlp_broadcast
+
+[2m2026-11-29T11:00:14.780506258Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 19% | Mem: 199.9/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      18m 8s  mlp_broadcast
+      15m 1s  mlp_broadcast
+
+[2m2026-11-29T11:00:19.781263259Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 200.3/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 13s  mlp_broadcast
+      15m 6s  mlp_broadcast
+
+[2m2026-11-29T11:00:24.782183603Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 200.3/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 18s  mlp_broadcast
+     15m 11s  mlp_broadcast
+
+[2m2026-11-29T11:00:29.781239413Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 199.0/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 23s  mlp_broadcast
+     15m 16s  mlp_broadcast
+
+[2m2026-11-29T11:00:34.781260853Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 199.1/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 28s  mlp_broadcast
+     15m 21s  mlp_broadcast
+
+[2m2026-11-29T11:00:39.780944867Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 199.1/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 33s  mlp_broadcast
+     15m 26s  mlp_broadcast
+
+[2m2026-11-29T11:00:44.784175621Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 198.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 38s  mlp_broadcast
+     15m 31s  mlp_broadcast
+
+[2m2026-11-29T11:00:49.781261689Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 198.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 43s  mlp_broadcast
+     15m 36s  mlp_broadcast
+
+[2m2026-11-29T11:00:54.781263437Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 23% | Mem: 198.3/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 48s  mlp_broadcast
+     15m 41s  mlp_broadcast
+
+[2m2026-11-29T11:00:59.780469342Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 198.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 53s  mlp_broadcast
+     15m 46s  mlp_broadcast
+
+[2m2026-11-29T11:01:04.785202088Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 198.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 58s  mlp_broadcast
+     15m 51s  mlp_broadcast
+
+[2m2026-11-29T11:01:09.780383915Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 198.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      19m 3s  mlp_broadcast
+     15m 56s  mlp_broadcast
+
+[2m2026-11-29T11:01:14.787188255Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 19% | Mem: 198.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      19m 8s  mlp_broadcast
+      16m 1s  mlp_broadcast
+
+[2m2026-11-29T11:01:19.781258996Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 198.8/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 13s  mlp_broadcast
+      16m 6s  mlp_broadcast
+
+[2m2026-11-29T11:01:24.782165551Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 21% | Mem: 198.9/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 18s  mlp_broadcast
+     16m 11s  mlp_broadcast
+
+[2m2026-11-29T11:01:29.782423912Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 27% | Mem: 199.0/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 23s  mlp_broadcast
+     16m 16s  mlp_broadcast
+
+[2m2026-11-29T11:01:34.783831099Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 199.1/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 28s  mlp_broadcast
+     16m 21s  mlp_broadcast
+
+[2m2026-11-29T11:01:39.781254769Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 199.3/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 33s  mlp_broadcast
+     16m 26s  mlp_broadcast
+
+[2m2026-11-29T11:01:44.78032341Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 199.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 38s  mlp_broadcast
+     16m 31s  mlp_broadcast
+
+[2m2026-11-29T11:01:49.781264894Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 20% | Mem: 199.6/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 43s  mlp_broadcast
+     16m 36s  mlp_broadcast
+
+[2m2026-11-29T11:01:54.780390527Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 19% | Mem: 199.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 48s  mlp_broadcast
+     16m 41s  mlp_broadcast
+
+[2m2026-11-29T11:01:59.790184637Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 32/35 (91%) | Running: 3 | CPU: 19% | Mem: 200.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 53s  mlp_broadcast
+     16m 46s  mlp_broadcast
+
+[2m2026-11-29T11:02:04.781255191Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 20% | Mem: 197.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 58s  mlp_broadcast
+     16m 51s  mlp_broadcast
+
+[2m2026-11-29T11:02:09.780839036Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 197.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      20m 3s  mlp_broadcast
+     16m 56s  mlp_broadcast
+
+[2m2026-11-29T11:02:14.78127928Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 197.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      20m 8s  mlp_broadcast
+      17m 1s  mlp_broadcast
+
+[2m2026-11-29T11:02:19.781274196Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 196.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 13s  mlp_broadcast
+      17m 6s  mlp_broadcast
+
+[2m2026-11-29T11:02:24.783204112Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 197.1/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 18s  mlp_broadcast
+     17m 11s  mlp_broadcast
+
+[2m2026-11-29T11:02:29.780388498Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 197.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 23s  mlp_broadcast
+     17m 16s  mlp_broadcast
+
+[2m2026-11-29T11:02:34.7816835Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 15% | Mem: 197.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 28s  mlp_broadcast
+     17m 21s  mlp_broadcast
+
+[2m2026-11-29T11:02:39.781194626Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 4% | Mem: 198.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 33s  mlp_broadcast
+     17m 26s  mlp_broadcast
+
+[2m2026-11-29T11:02:44.78174482Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 12% | Mem: 198.0/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 38s  mlp_broadcast
+     17m 31s  mlp_broadcast
+
+[2m2026-11-29T11:02:49.781227347Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 19% | Mem: 197.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 43s  mlp_broadcast
+     17m 36s  mlp_broadcast
+
+[2m2026-11-29T11:02:54.781900682Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 17% | Mem: 198.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 48s  mlp_broadcast
+     17m 41s  mlp_broadcast
+
+[2m2026-11-29T11:02:59.781152904Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 198.6/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 53s  mlp_broadcast
+     17m 46s  mlp_broadcast
+
+[2m2026-11-29T11:03:04.782178891Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 198.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 58s  mlp_broadcast
+     17m 51s  mlp_broadcast
+
+[2m2026-11-29T11:03:09.782720096Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 198.7/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      21m 3s  mlp_broadcast
+     17m 56s  mlp_broadcast
+
+[2m2026-11-29T11:03:14.781716874Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 18% | Mem: 198.0/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      21m 8s  mlp_broadcast
+      18m 1s  mlp_broadcast
+
+[2m2026-11-29T11:03:19.781256982Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 19% | Mem: 199.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 13s  mlp_broadcast
+      18m 6s  mlp_broadcast
+
+[2m2026-11-29T11:03:24.780947973Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 17% | Mem: 200.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 18s  mlp_broadcast
+     18m 11s  mlp_broadcast
+
+[2m2026-11-29T11:03:29.781706459Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 16% | Mem: 198.2/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 23s  mlp_broadcast
+     18m 16s  mlp_broadcast
+
+[2m2026-11-29T11:03:34.781239112Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 17% | Mem: 198.4/1007.4GB (20%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 28s  mlp_broadcast
+     18m 21s  mlp_broadcast
+
+[2m2026-11-29T11:03:39.780717234Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 33/35 (94%) | Running: 2 | CPU: 17% | Mem: 194.5/1007.4GB (19%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 33s  mlp_broadcast
+     18m 26s  mlp_broadcast
+
+[2m2026-11-29T11:03:44.781210739Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 20% | Mem: 179.1/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 31s  mlp_broadcast
+
+[2m2026-11-29T11:03:49.781244689Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 20% | Mem: 178.9/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 36s  mlp_broadcast
+
+[2m2026-11-29T11:03:54.781251297Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 18% | Mem: 178.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 41s  mlp_broadcast
+
+[2m2026-11-29T11:03:59.781226685Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 18% | Mem: 178.6/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 46s  mlp_broadcast
+
+[2m2026-11-29T11:04:04.78113344Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 18% | Mem: 178.5/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 51s  mlp_broadcast
+
+[2m2026-11-29T11:04:09.781240047Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 23% | Mem: 178.4/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     18m 56s  mlp_broadcast
+
+[2m2026-11-29T11:04:14.78122104Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 22% | Mem: 178.4/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      19m 1s  mlp_broadcast
+
+[2m2026-11-29T11:04:19.781279632Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 18% | Mem: 178.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      19m 6s  mlp_broadcast
+
+[2m2026-11-29T11:04:24.780634762Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 17% | Mem: 178.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 11s  mlp_broadcast
+
+[2m2026-11-29T11:04:29.781250435Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 17% | Mem: 178.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 16s  mlp_broadcast
+
+[2m2026-11-29T11:04:34.781255407Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 16% | Mem: 178.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 21s  mlp_broadcast
+
+[2m2026-11-29T11:04:39.781253975Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 16% | Mem: 178.2/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 26s  mlp_broadcast
+
+[2m2026-11-29T11:04:44.781274109Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 15% | Mem: 178.2/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 31s  mlp_broadcast
+
+[2m2026-11-29T11:04:49.781095357Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 15% | Mem: 178.2/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 36s  mlp_broadcast
+
+[2m2026-11-29T11:04:54.781146442Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 178.1/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 41s  mlp_broadcast
+
+[2m2026-11-29T11:04:59.781167132Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 178.1/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 46s  mlp_broadcast
+
+[2m2026-11-29T11:05:04.783142411Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 13% | Mem: 178.1/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 51s  mlp_broadcast
+
+[2m2026-11-29T11:05:09.781161054Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 13% | Mem: 178.0/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     19m 56s  mlp_broadcast
+
+[2m2026-11-29T11:05:14.781186697Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 178.0/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      20m 1s  mlp_broadcast
+
+[2m2026-11-29T11:05:19.781245324Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 15% | Mem: 178.0/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      20m 6s  mlp_broadcast
+
+[2m2026-11-29T11:05:24.781263783Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 177.9/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 11s  mlp_broadcast
+
+[2m2026-11-29T11:05:29.781257154Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 177.9/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 16s  mlp_broadcast
+
+[2m2026-11-29T11:05:34.781016316Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 177.8/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 21s  mlp_broadcast
+
+[2m2026-11-29T11:05:39.781257176Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 177.8/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 26s  mlp_broadcast
+
+[2m2026-11-29T11:05:44.782210346Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 177.8/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 31s  mlp_broadcast
+
+[2m2026-11-29T11:05:49.781235214Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 15% | Mem: 177.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 36s  mlp_broadcast
+
+[2m2026-11-29T11:05:54.780545867Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 13% | Mem: 177.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 41s  mlp_broadcast
+
+[2m2026-11-29T11:05:59.780458609Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 14% | Mem: 177.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 46s  mlp_broadcast
+
+[2m2026-11-29T11:06:04.781235441Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 13% | Mem: 177.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 51s  mlp_broadcast
+
+[2m2026-11-29T11:06:09.781076353Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 13% | Mem: 178.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     20m 56s  mlp_broadcast
+
+[2m2026-11-29T11:06:14.781607384Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 3% | Mem: 178.2/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      21m 1s  mlp_broadcast
+
+[2m2026-11-29T11:06:19.78104718Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 12% | Mem: 177.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      21m 6s  mlp_broadcast
+
+[2m2026-11-29T11:06:24.780873131Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 23% | Mem: 177.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 11s  mlp_broadcast
+
+[2m2026-11-29T11:06:29.781596753Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 17% | Mem: 177.8/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 16s  mlp_broadcast
+
+[2m2026-11-29T11:06:34.780582281Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 18% | Mem: 178.0/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 21s  mlp_broadcast
+
+[2m2026-11-29T11:06:39.780293958Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 17% | Mem: 178.2/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 26s  mlp_broadcast
+
+[2m2026-11-29T11:06:44.780417128Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 19% | Mem: 178.5/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 31s  mlp_broadcast
+
+[2m2026-11-29T11:06:49.781240685Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 19% | Mem: 178.9/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 36s  mlp_broadcast
+
+[2m2026-11-29T11:06:54.781083297Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 17% | Mem: 179.3/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 41s  mlp_broadcast
+
+[2m2026-11-29T11:06:59.781087589Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 18% | Mem: 180.4/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 46s  mlp_broadcast
+
+[2m2026-11-29T11:07:04.78115752Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 16% | Mem: 180.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 51s  mlp_broadcast
+
+[2m2026-11-29T11:07:09.781146556Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 16% | Mem: 180.9/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+     21m 56s  mlp_broadcast
+
+[2m2026-11-29T11:07:14.780631402Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===================·] 34/35 (97%) | Running: 1 | CPU: 17% | Mem: 181.7/1007.4GB (18%)
+  Slow kernels (>= 15m 0s, longest first):
+     Elapsed  Kernel
+      22m 1s  mlp_broadcast
+
+[2m2026-11-29T11:07:18.548060389Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Stage1 dependency compilation finished: 35 succeeded, 0 failed, 35 total
+[2m2026-11-29T11:07:18.54810167Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Compiling 109 kernels ...
+[2m2026-11-29T11:07:23.551207168Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 12/109 (11%) | Running: 4 | CPU: 14% | Mem: 161.5/1007.4GB (16%)
+[2m2026-11-29T11:07:28.550827749Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==··················] 15/109 (13%) | Running: 4 | CPU: 17% | Mem: 162.9/1007.4GB (16%)
+[2m2026-11-29T11:07:33.551482528Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===·················] 20/109 (18%) | Running: 4 | CPU: 18% | Mem: 163.4/1007.4GB (16%)
+[2m2026-11-29T11:07:36.451212095Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for txt_gdn_prefill/{"linear_attention":[{"batch_size":1,"seq_len":128}]}:
+--- info ---------------------------------------------------
+Kernel generator: qwen3_6_27b_w8fa8fdkv16_txt_gdn_prefill
+  batch_size: 1
+  seq_len: 128
+  bypass: gated_delta_prefill
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+[1/7]  Compiling from precommandgen to commandgraph
+Done in 0.5238912s
+[2/7]  Compiling from commandgraph to tiledgraph
+Done in 0.11183446s
+[3/7]  Compiling from tiledgraph to ldfg
+Done in 1.0167696s
+[4/7]  Compiling from ldfg to cdfg
+Compilation failed: loop-carried state T584 aliases a dynamically-addressed IndexAccess output; a carried state must have a loop-invariant base address
+[2m2026-11-29T11:07:38.551223012Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===·················] 20/109 (18%) | Running: 4 | CPU: 18% | Mem: 163.7/1007.4GB (16%)
+[2m2026-11-29T11:07:39.357029858Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for txt_gdn_prefill/{"linear_attention":[{"batch_size":1,"seq_len":256}]}:
+--- info ---------------------------------------------------
+Kernel generator: qwen3_6_27b_w8fa8fdkv16_txt_gdn_prefill
+  batch_size: 1
+  seq_len: 256
+  bypass: gated_delta_prefill
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+[1/7]  Compiling from precommandgen to commandgraph
+Done in 0.47047484s
+[2/7]  Compiling from commandgraph to tiledgraph
+Done in 0.12619208s
+[3/7]  Compiling from tiledgraph to ldfg
+Done in 0.9647552s
+[4/7]  Compiling from ldfg to cdfg
+Compilation failed: loop-carried state T584 aliases a dynamically-addressed IndexAccess output; a carried state must have a loop-invariant base address
+[2m2026-11-29T11:07:41.974863401Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for txt_gdn_prefill/{"linear_attention":[{"batch_size":1,"seq_len":512}]}:
+--- info ---------------------------------------------------
+Kernel generator: qwen3_6_27b_w8fa8fdkv16_txt_gdn_prefill
+  batch_size: 1
+  seq_len: 512
+  bypass: gated_delta_prefill
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+[1/7]  Compiling from precommandgen to commandgraph
+Done in 0.44081295s
+[2/7]  Compiling from commandgraph to tiledgraph
+Done in 0.11267335s
+[3/7]  Compiling from tiledgraph to ldfg
+Done in 0.95755035s
+[4/7]  Compiling from ldfg to cdfg
+Compilation failed: loop-carried state T584 aliases a dynamically-addressed IndexAccess output; a carried state must have a loop-invariant base address
+[2m2026-11-29T11:07:43.550504505Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===·················] 20/109 (18%) | Running: 4 | CPU: 18% | Mem: 164.0/1007.4GB (16%)
+[2m2026-11-29T11:07:44.355399763Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for txt_gdn_prefill/{"linear_attention":[{"batch_size":1,"seq_len":1024}]}:
+--- info ---------------------------------------------------
+Kernel generator: qwen3_6_27b_w8fa8fdkv16_txt_gdn_prefill
+  batch_size: 1
+  seq_len: 1024
+  bypass: gated_delta_prefill
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+[1/7]  Compiling from precommandgen to commandgraph
+Done in 0.43678907s
+[2/7]  Compiling from commandgraph to tiledgraph
+Done in 0.093855456s
+[3/7]  Compiling from tiledgraph to ldfg
+Done in 0.87506974s
+[4/7]  Compiling from ldfg to cdfg
+Compilation failed: loop-carried state T584 aliases a dynamically-addressed IndexAccess output; a carried state must have a loop-invariant base address
+[2m2026-11-29T11:07:48.550873077Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [====················] 23/109 (21%) | Running: 4 | CPU: 16% | Mem: 164.2/1007.4GB (16%)
+[2m2026-11-29T11:07:53.550659237Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=====···············] 31/109 (28%) | Running: 4 | CPU: 7% | Mem: 163.5/1007.4GB (16%)
+[2m2026-11-29T11:07:58.550496391Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 34/109 (31%) | Running: 4 | CPU: 12% | Mem: 162.8/1007.4GB (16%)
+[2m2026-11-29T11:08:03.551185401Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 34/109 (31%) | Running: 4 | CPU: 18% | Mem: 164.7/1007.4GB (16%)
+[2m2026-11-29T11:08:08.551259787Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 36/109 (33%) | Running: 4 | CPU: 15% | Mem: 166.7/1007.4GB (17%)
+[2m2026-11-29T11:08:13.550287234Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 37/109 (33%) | Running: 4 | CPU: 15% | Mem: 167.4/1007.4GB (17%)
+[2m2026-11-29T11:08:18.550640301Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [======··············] 38/109 (34%) | Running: 4 | CPU: 17% | Mem: 168.4/1007.4GB (17%)
+[2m2026-11-29T11:08:23.551697031Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 40/109 (36%) | Running: 4 | CPU: 14% | Mem: 167.7/1007.4GB (17%)
+[2m2026-11-29T11:08:28.550402534Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 41/109 (37%) | Running: 4 | CPU: 17% | Mem: 166.1/1007.4GB (16%)
+[2m2026-11-29T11:08:33.552265509Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=======·············] 43/109 (39%) | Running: 4 | CPU: 17% | Mem: 165.5/1007.4GB (16%)
+[2m2026-11-29T11:08:38.550579403Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 45/109 (41%) | Running: 4 | CPU: 17% | Mem: 164.5/1007.4GB (16%)
+[2m2026-11-29T11:08:43.551182068Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 46/109 (42%) | Running: 4 | CPU: 17% | Mem: 165.3/1007.4GB (16%)
+[2m2026-11-29T11:08:48.551149968Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [========············] 49/109 (44%) | Running: 4 | CPU: 16% | Mem: 162.4/1007.4GB (16%)
+[2m2026-11-29T11:08:53.551144979Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 50/109 (45%) | Running: 4 | CPU: 18% | Mem: 162.7/1007.4GB (16%)
+[2m2026-11-29T11:08:58.551277285Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 53/109 (48%) | Running: 4 | CPU: 17% | Mem: 162.0/1007.4GB (16%)
+[2m2026-11-29T11:09:03.55044029Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=========···········] 54/109 (49%) | Running: 4 | CPU: 18% | Mem: 162.3/1007.4GB (16%)
+[2m2026-11-29T11:09:08.551249337Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==========··········] 57/109 (52%) | Running: 4 | CPU: 18% | Mem: 162.0/1007.4GB (16%)
+[2m2026-11-29T11:09:13.551245785Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==========··········] 58/109 (53%) | Running: 4 | CPU: 18% | Mem: 162.6/1007.4GB (16%)
+[2m2026-11-29T11:09:18.551071662Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===========·········] 61/109 (55%) | Running: 4 | CPU: 18% | Mem: 162.4/1007.4GB (16%)
+[2m2026-11-29T11:09:23.550453474Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===========·········] 62/109 (56%) | Running: 4 | CPU: 24% | Mem: 162.9/1007.4GB (16%)
+[2m2026-11-29T11:09:28.551344706Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===========·········] 64/109 (58%) | Running: 4 | CPU: 22% | Mem: 162.9/1007.4GB (16%)
+[2m2026-11-29T11:09:33.550563697Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 66/109 (60%) | Running: 4 | CPU: 19% | Mem: 163.0/1007.4GB (16%)
+[2m2026-11-29T11:09:38.551255146Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 67/109 (61%) | Running: 4 | CPU: 19% | Mem: 163.2/1007.4GB (16%)
+[2m2026-11-29T11:09:43.55139978Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 69/109 (63%) | Running: 4 | CPU: 19% | Mem: 163.8/1007.4GB (16%)
+[2m2026-11-29T11:09:48.553559458Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [============········] 70/109 (64%) | Running: 4 | CPU: 23% | Mem: 164.1/1007.4GB (16%)
+[2m2026-11-29T11:09:53.55053682Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=============·······] 72/109 (66%) | Running: 4 | CPU: 22% | Mem: 164.1/1007.4GB (16%)
+[2m2026-11-29T11:09:58.550430569Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=============·······] 74/109 (67%) | Running: 4 | CPU: 19% | Mem: 164.0/1007.4GB (16%)
+[2m2026-11-29T11:10:03.550774743Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=============·······] 75/109 (68%) | Running: 4 | CPU: 19% | Mem: 164.1/1007.4GB (16%)
+[2m2026-11-29T11:10:08.550384466Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==============······] 77/109 (70%) | Running: 4 | CPU: 19% | Mem: 164.2/1007.4GB (16%)
+[2m2026-11-29T11:10:13.551273725Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==============······] 78/109 (71%) | Running: 4 | CPU: 19% | Mem: 164.6/1007.4GB (16%)
+[2m2026-11-29T11:10:18.551236271Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==============······] 79/109 (72%) | Running: 4 | CPU: 19% | Mem: 164.7/1007.4GB (16%)
+[2m2026-11-29T11:10:23.550528086Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 82/109 (75%) | Running: 4 | CPU: 19% | Mem: 164.3/1007.4GB (16%)
+[2m2026-11-29T11:10:28.554174996Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 82/109 (75%) | Running: 4 | CPU: 19% | Mem: 164.7/1007.4GB (16%)
+[2m2026-11-29T11:10:33.551231799Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 83/109 (76%) | Running: 4 | CPU: 19% | Mem: 164.9/1007.4GB (16%)
+[2m2026-11-29T11:10:38.555155028Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 86/109 (78%) | Running: 4 | CPU: 19% | Mem: 164.5/1007.4GB (16%)
+[2m2026-11-29T11:10:43.550926771Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 86/109 (78%) | Running: 4 | CPU: 19% | Mem: 164.9/1007.4GB (16%)
+[2m2026-11-29T11:10:48.55053929Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [===============·····] 87/109 (79%) | Running: 4 | CPU: 19% | Mem: 164.9/1007.4GB (16%)
+[2m2026-11-29T11:10:53.553655562Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 90/109 (82%) | Running: 4 | CPU: 19% | Mem: 164.7/1007.4GB (16%)
+[2m2026-11-29T11:10:58.55123813Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 90/109 (82%) | Running: 4 | CPU: 19% | Mem: 165.3/1007.4GB (16%)
+[2m2026-11-29T11:11:03.551277287Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [================····] 91/109 (83%) | Running: 4 | CPU: 18% | Mem: 166.4/1007.4GB (17%)
+[2m2026-11-29T11:11:08.551160999Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 94/109 (86%) | Running: 4 | CPU: 19% | Mem: 167.1/1007.4GB (17%)
+[2m2026-11-29T11:11:13.552494036Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 94/109 (86%) | Running: 4 | CPU: 19% | Mem: 167.5/1007.4GB (17%)
+[2m2026-11-29T11:11:18.552173948Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 94/109 (86%) | Running: 4 | CPU: 19% | Mem: 167.8/1007.4GB (17%)
+[2m2026-11-29T11:11:23.551035137Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 97/109 (88%) | Running: 4 | CPU: 19% | Mem: 167.5/1007.4GB (17%)
+[2m2026-11-29T11:11:28.551179418Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 98/109 (89%) | Running: 4 | CPU: 19% | Mem: 167.8/1007.4GB (17%)
+[2m2026-11-29T11:11:33.551295055Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [=================···] 98/109 (89%) | Running: 4 | CPU: 19% | Mem: 167.9/1007.4GB (17%)
+[2m2026-11-29T11:11:38.551102145Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 99/109 (90%) | Running: 4 | CPU: 19% | Mem: 168.8/1007.4GB (17%)
+[2m2026-11-29T11:11:43.550794138Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 102/109 (93%) | Running: 3 | CPU: 19% | Mem: 168.7/1007.4GB (17%)
+[2m2026-11-29T11:11:48.551168556Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 102/109 (93%) | Running: 3 | CPU: 19% | Mem: 169.5/1007.4GB (17%)
+[2m2026-11-29T11:11:53.550438075Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [==================··] 103/109 (94%) | Running: 2 | CPU: 19% | Mem: 169.9/1007.4GB (17%)
+[2m2026-11-29T11:11:54.589380577Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Compilation finished: 105 succeeded, 4 failed, 109 total
+[2m2026-11-29T11:11:54.589671691Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m 
+  Stage1 Dependency Report:
+    Duration     Status  Stage1 dependency
+  ──────────  ─────────  ─────────────────────────────────────────────
+      22m 5s  succeeded  mlp_broadcast
+     21m 36s  succeeded  mlp_broadcast
+     16m 53s  succeeded  full_in_broadcast
+     16m 18s  succeeded  full_in_broadcast
+     13m 26s  succeeded  lin_in_broadcast
+     12m 17s  succeeded  lin_in_broadcast
+      5m 12s  succeeded  gated_delta_prefill
+       5m 3s  succeeded  mlp_broadcast
+      4m 20s  succeeded  full_out_broadcast
+       4m 4s  succeeded  gated_delta_prefill
+      3m 30s  succeeded  lm_head_broadcast
+      3m 28s  succeeded  lin_out_broadcast
+      3m 19s  succeeded  full_out_broadcast
+      3m 18s  succeeded  lin_out_broadcast
+      2m 55s  succeeded  lm_head_broadcast
+      2m 42s  succeeded  qwen3_vl_32b_w16a16_vis_last_batch_sharded
+      2m 40s  succeeded  full_in_broadcast
+      2m 26s  succeeded  full_attention_bf16_dispatch
+      1m 44s  succeeded  qwen3_vl_32b_w16a16_vis_last_batch_sharded
+      1m 38s  succeeded  gdn_decode
+       1m 8s  succeeded  qwen3_vl_32b_w16a16_vis_first_batch_sharded
+       1m 6s  succeeded  lin_in_broadcast
+       58.9s  succeeded  qwen3_vl_32b_w16a16_vis_mid_batch_sharded
+       43.6s  succeeded  qwen3_vl_32b_w16a16_vis_first_batch_sharded
+       33.1s  succeeded  qwen3_vl_32b_w16a16_vis_mid_batch_sharded
+       26.3s  succeeded  full_attention_bf16_dispatch
+       25.3s  succeeded  full_out_broadcast
+       24.0s  succeeded  lm_head_broadcast
+       22.5s  succeeded  full_attention_bf16_dispatch
+       12.4s  succeeded  lin_out_broadcast
+       10.6s  succeeded  random_sample_broadcast
+        7.6s  succeeded  random_sample_broadcast
+        5.8s  succeeded  full_attention_bf16_dispatch
+        4.4s  succeeded  full_attention_bf16_dispatch
+        3.3s  succeeded  random_sample_broadcast
+
+  Build Report:
+    Duration     Status  Kernel                                        Bucket
+  ──────────  ─────────  ───────────────────────────────────────────── ────────────────────
+       52.3s  succeeded  txt_random_sample                             {"sampler":[{"input_size":256}]}
+       34.0s  succeeded  txt_random_sample                             {"sampler":[{"input_size":128}]}
+       31.9s  succeeded  txt_lm_head                                   {"tokenwise":[128]}
+       28.4s  succeeded  txt_lm_head                                   {"tokenwise":[256]}
+       28.4s  succeeded  txt_lm_head                                   {"tokenwise":[1]}
+       17.5s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":784,"batch_size":2}]}
+       17.4s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":1600,"batch_size":2}]}
+       17.3s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":256,"batch_size":2}]}
+       17.1s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":1024,"batch_size":2}]}
+       17.0s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":400,"batch_size":2}]}
+       16.7s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":3136,"batch_size":2}]}
+       16.4s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":4096,"batch_size":2}]}
+       16.4s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":576,"batch_size":2}]}
+       15.9s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":6400,"batch_size":2}]}
+       15.7s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":2304,"batch_size":1}]}
+       15.7s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":9216,"batch_size":2}]}
+       15.6s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":256,"batch_size":1}]}
+       15.6s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":400,"batch_size":1}]}
+       15.6s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":576,"batch_size":1}]}
+       15.5s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":16384,"batch_size":2}]}
+       15.5s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":1024,"batch_size":1}]}
+       15.3s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":1600,"batch_size":1}]}
+       15.2s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":4096,"batch_size":1}]}
+       15.1s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":784,"batch_size":1}]}
+       14.8s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":9216,"batch_size":1}]}
+       14.7s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":3136,"batch_size":1}]}
+       14.6s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":16384,"batch_size":1}]}
+       14.5s  succeeded  vis_last_block                                {"patchwise":[{"num_patches":6400,"batch_size":1}]}
+       13.9s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":1024,"batch_size":2}]}
+       13.4s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":1600,"batch_size":2}]}
+       13.2s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":576,"batch_size":2}]}
+       13.2s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":4096,"batch_size":2}]}
+       13.0s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":3136,"batch_size":2}]}
+       13.0s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":784,"batch_size":2}]}
+       13.0s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":6400,"batch_size":2}]}
+       12.8s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":256,"batch_size":2}]}
+       12.7s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":6400,"batch_size":1}]}
+       12.6s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":9216,"batch_size":2}]}
+       12.4s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":400,"batch_size":2}]}
+       12.4s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":9216,"batch_size":1}]}
+       12.3s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":3136,"batch_size":1}]}
+       12.2s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":2304,"batch_size":1}]}
+       12.1s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":16384,"batch_size":1}]}
+       11.8s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":4096,"batch_size":1}]}
+       11.7s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":16384,"batch_size":2}]}
+       11.4s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":9216,"batch_size":2}]}
+       11.2s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":1600,"batch_size":1}]}
+       10.6s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":16384,"batch_size":2}]}
+       10.6s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":4096,"batch_size":2}]}
+       10.6s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":784,"batch_size":1}]}
+       10.4s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":1600,"batch_size":2}]}
+       10.4s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":1024,"batch_size":1}]}
+       10.3s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":784,"batch_size":2}]}
+       10.3s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":1024,"batch_size":2}]}
+       10.2s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":6400,"batch_size":2}]}
+       10.0s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":3136,"batch_size":2}]}
+        9.6s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":400,"batch_size":1}]}
+        9.6s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":576,"batch_size":2}]}
+        9.5s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":256,"batch_size":1}]}
+        9.2s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":9216,"batch_size":1}]}
+        9.2s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":6400,"batch_size":1}]}
+        9.1s  succeeded  vis_mid_block                                 {"patchwise":[{"num_patches":576,"batch_size":1}]}
+        9.1s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":4096,"batch_size":1}]}
+        8.9s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":16384,"batch_size":1}]}
+        8.8s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":256,"batch_size":1}]}
+        8.8s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":256,"batch_size":2}]}
+        8.8s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":400,"batch_size":1}]}
+        8.7s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":3136,"batch_size":1}]}
+        8.7s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":400,"batch_size":2}]}
+        8.3s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":576,"batch_size":1}]}
+        8.3s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":784,"batch_size":1}]}
+        8.2s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":2304,"batch_size":1}]}
+        7.9s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":1024,"batch_size":1}]}
+        7.8s  succeeded  vis_first_block                               {"patchwise":[{"num_patches":1600,"batch_size":1}]}
+        5.2s  succeeded  txt_mlp                                       {"tokenwise":[128]}
+        4.2s  succeeded  txt_mlp                                       {"tokenwise":[256]}
+        3.2s  succeeded  txt_full_in                                   {"tokenwise":[1]}
+        3.2s  succeeded  txt_mlp                                       {"tokenwise":[1]}
+        2.6s  succeeded  txt_random_sample                             {"sampler":[{"input_size":1}]}
+        2.5s  succeeded  txt_full_in                                   {"tokenwise":[256]}
+        2.5s  succeeded  txt_full_in                                   {"tokenwise":[128]}
+        2.0s  succeeded  txt_lin_in                                    {"tokenwise":[256]}
+        1.7s  succeeded  txt_lin_in                                    {"tokenwise":[128]}
+        1.6s  succeeded  txt_full_attention                            {"attention":[{"batch_size":1,"attention_size":2048,"input_size":128}]}
+        1.5s  succeeded  txt_full_attention                            {"attention":[{"batch_size":1,"attention_size":2048,"input_size":256}]}
+        1.4s  succeeded  txt_lin_in                                    {"tokenwise":[1]}
+        1.3s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":1,"seq_len":1}]}
+        1.2s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":2,"seq_len":1}]}
+        1.1s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":4,"seq_len":1}]}
+        0.9s  succeeded  txt_full_attention                            {"attention":[{"batch_size":1,"attention_size":2048,"input_size":1}]}
+        0.9s  succeeded  txt_full_attention                            {"attention":[{"batch_size":1,"attention_size":256,"input_size":256}]}
+        0.8s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":128,"seq_len":1}]}
+        0.8s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":256,"seq_len":1}]}
+        0.8s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":8,"seq_len":1}]}
+        0.8s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":512,"seq_len":1}]}
+        0.8s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":64,"seq_len":1}]}
+        0.8s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":16,"seq_len":1}]}
+        0.8s  succeeded  txt_gdn_decode                                {"linear_attention":[{"batch_size":32,"seq_len":1}]}
+        0.7s  succeeded  txt_full_attention                            {"attention":[{"batch_size":1,"attention_size":128,"input_size":128}]}
+        0.6s  succeeded  txt_lin_out                                   {"tokenwise":[128]}
+        0.6s  succeeded  txt_lin_out                                   {"tokenwise":[1]}
+        0.6s  succeeded  txt_full_out                                  {"tokenwise":[1]}
+        0.6s  succeeded  txt_full_out                                  {"tokenwise":[128]}
+        0.6s  succeeded  txt_lin_out                                   {"tokenwise":[256]}
+        0.5s  succeeded  txt_full_out                                  {"tokenwise":[256]}
+           -     failed  txt_gdn_prefill                               {"linear_attention":[{"batch_size":1,"seq_len":128}]}
+           -     failed  txt_gdn_prefill                               {"linear_attention":[{"batch_size":1,"seq_len":256}]}
+           -     failed  txt_gdn_prefill                               {"linear_attention":[{"batch_size":1,"seq_len":512}]}
+           -     failed  txt_gdn_prefill                               {"linear_attention":[{"batch_size":1,"seq_len":1024}]}
+  ──────────  ─────────  ─────────────────────────────────────────────
+    173m 51s             total (140 succeeded, 4 failed, concurrency=4)
+
+error: 4 kernel compilation(s) failed out of 109

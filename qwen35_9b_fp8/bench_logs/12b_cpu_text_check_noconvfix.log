@@ -1,0 +1,17 @@
+loaded
+code: 28 prompt tokens, 20 NPU tokens
+  pos 7: NPU '):' (rank 1), CPU top ':', gap 0.250 (CPU top logit 30.500)
+  agree 19/20, largest gap 0.250
+korean: 26 prompt tokens, 8 NPU tokens
+  pos 1: NPU '는' (rank 3303), CPU top '민', gap 19.562 (CPU top logit 25.125)
+  pos 2: NPU ' 서울' (rank 2), CPU top '민', gap 2.625 (CPU top logit 18.000)
+  agree 6/8, largest gap 19.562
+reason: 37 prompt tokens, 64 NPU tokens
+  pos 10: NPU ' use' (rank 1), CPU top ' can', gap 0.250 (CPU top logit 31.375)
+  agree 63/64, largest gap 0.250
+long_200: 203 prompt tokens, 5 NPU tokens
+  pos 1: NPU '2' (rank 3), CPU top '0', gap 0.875 (CPU top logit 21.625)
+  agree 4/5, largest gap 0.875
+long_500: 503 prompt tokens, 23 NPU tokens
+  pos 1: NPU ' text' (rank 1), CPU top ' provided', gap 0.500 (CPU top logit 23.250)
+  agree 22/23, largest gap 0.500

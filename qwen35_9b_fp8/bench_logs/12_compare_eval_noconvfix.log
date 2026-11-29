@@ -1,0 +1,15 @@
+code: prompt 28 tokens, NPU 20, CPU 25, same prefix 7, DIFF
+  NPU: '```python\ndef reverse_string(s):\n    return s[::-1]\n```\n'
+  CPU: '```python\ndef reverse_string(s: str) -> str:\n    return s[::-1]\n```<|im_end|>\n<|endoftext|>'
+korean: prompt 26 tokens, NPU 8, CPU 11, same prefix 1, DIFF
+  NPU: '대한는 서울입니다.\n'
+  CPU: '대한민국의 수도는 서울입니다.<|im_end|>\n<|endoftext|>'
+reason: prompt 37 tokens, NPU 64, CPU 64, same prefix 10, DIFF
+  NPU: 'To find the average speed of the train, we use the standard formula for speed:\n\n$$ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} $$\n\n**'
+  CPU: 'To find the average speed of the train, we can use the standard formula for speed:\n\n$$ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} $$'
+long_200: prompt 203 tokens, NPU 5, CPU 5, same prefix 1, DIFF
+  NPU: '12\n'
+  CPU: '10<|im_end|>\n<|endoftext|>'
+long_500: prompt 503 tokens, NPU 23, CPU 30, same prefix 1, DIFF
+  NPU: 'The text repeatedly states that a quick brown fox jumps over a lazy dog near a quiet river bank.\n'
+  CPU: 'The provided text consists of the sentence "The quick brown fox jumps over the lazy dog near the quiet river bank" repeated multiple times.<|im_end|>\n<|endoftex'

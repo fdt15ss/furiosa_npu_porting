@@ -1,0 +1,9 @@
+code: prompt 28 tokens, NPU 25, CPU 25, same prefix 25, MATCH
+korean: prompt 26 tokens, NPU 11, CPU 11, same prefix 11, MATCH
+reason: prompt 37 tokens, NPU 64, CPU 64, same prefix 64, MATCH
+long_200: prompt 203 tokens, NPU 5, CPU 5, same prefix 1, DIFF
+  NPU: '11\n'
+  CPU: '10<|im_end|>\n<|endoftext|>'
+long_500: prompt 503 tokens, NPU 28, CPU 30, same prefix 3, DIFF
+  NPU: 'The provided text repeatedly states the same sentence: "The quick brown fox jumps over the lazy dog near the quiet river bank."\n'
+  CPU: 'The provided text consists of the sentence "The quick brown fox jumps over the lazy dog near the quiet river bank" repeated multiple times.<|im_end|>\n<|endoftex'

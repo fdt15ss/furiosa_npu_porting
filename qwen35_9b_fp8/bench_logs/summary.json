@@ -1,0 +1,244 @@
+[
+  {
+    "name": "01_download",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-I",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/download.py",
+      "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "/root/.cache/qwen35_work/raw"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 0.21,
+    "log": "bench_logs/01_download.log"
+  },
+  {
+    "name": "02_verify_shards",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-I",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/verify_shards.py",
+      "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "/root/.cache/qwen35_work/raw",
+      "/root/.cache/qwen35_work/sha256.json",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/sha256.json"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 3.52,
+    "log": "bench_logs/02_verify_shards.log"
+  },
+  {
+    "name": "03_quant_fp8",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-I",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/quant_fp8.py",
+      "/root/.cache/qwen35_work/raw",
+      "/root/.cache/qwen35_work/fp8"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 50.98,
+    "log": "bench_logs/03_quant_fp8.log"
+  },
+  {
+    "name": "04_make_config",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-I",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/make_config.py",
+      "/root/.cache/qwen35_work/raw",
+      "/root/.cache/qwen35_work/fp8"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 0.31,
+    "log": "bench_logs/04_make_config.log"
+  },
+  {
+    "name": "05_check_fp8",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-I",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/check_fp8.py",
+      "/root/.cache/qwen35_work/raw",
+      "/root/.cache/qwen35_work/fp8"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 0.03,
+    "log": "bench_logs/05_check_fp8.log"
+  },
+  {
+    "name": "06_cpu_smoke",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-I",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/cpu_smoke.py",
+      "/root/.cache/qwen35_work/raw",
+      "/root/.cache/qwen35_work/fp8",
+      "48"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 25.92,
+    "log": "bench_logs/06_cpu_smoke.log"
+  },
+  {
+    "name": "07_fxb_dry_run",
+    "cmd": [
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/build_fxb.sh",
+      "/root/.cache/qwen35_work/dry.fxb",
+      "/root/.cache/qwen35_work/compile-cache-sdk5"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 4.43,
+    "log": "bench_logs/07_fxb_dry_run.log"
+  },
+  {
+    "name": "08_build_fxb",
+    "cmd": [
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/build_fxb.sh",
+      "/root/.cache/qwen35_work/qwen35-9b-1card-sdk5-p256.fxb",
+      "/root/.cache/qwen35_work/compile-cache-sdk5"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 0.02,
+    "log": "bench_logs/08_build_fxb.log"
+  },
+  {
+    "name": "09_npu_smoke",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/npu_smoke.py",
+      "/root/.cache/qwen35_work/fp8",
+      "/root/.cache/qwen35_work/qwen35-9b-1card-sdk5-p256.fxb",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/06_cpu_smoke.log"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 10.19,
+    "log": "bench_logs/09_npu_smoke.log"
+  },
+  {
+    "name": "10_npu_eval",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/npu_eval.py",
+      "/root/.cache/qwen35_work/fp8",
+      "/root/.cache/qwen35_work/qwen35-9b-1card-sdk5-p256.fxb",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/eval_npu.json"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 12.2,
+    "log": "bench_logs/10_npu_eval.log"
+  },
+  {
+    "name": "11_cpu_ref",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/cpu_ref.py",
+      "/root/.cache/qwen35_work/fp8",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/eval_cpu.json"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 68.31,
+    "log": "bench_logs/11_cpu_ref.log"
+  },
+  {
+    "name": "12_compare_eval",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/compare_eval.py",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/eval_npu.json",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/eval_cpu.json"
+    ],
+    "rc": 1,
+    "timed_out": false,
+    "elapsed_s": 0.03,
+    "log": "bench_logs/12_compare_eval.log"
+  },
+  {
+    "name": "12b_cpu_text_check",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/cpu_text_check.py",
+      "/root/.cache/qwen35_work/fp8",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/eval_npu.json"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 29.28,
+    "log": "bench_logs/12b_cpu_text_check.log"
+  },
+  {
+    "name": "13_prefill_bench",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/prefill_bench.py",
+      "/root/.cache/qwen35_work/fp8",
+      "/root/.cache/qwen35_work/qwen35-9b-1card-sdk5-p256.fxb",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/prefill_bench.json"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 14.65,
+    "log": "bench_logs/13_prefill_bench.log"
+  },
+  {
+    "name": "14_decode_bench",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/decode_bench.py",
+      "/root/.cache/qwen35_work/fp8",
+      "/root/.cache/qwen35_work/qwen35-9b-1card-sdk5-p256.fxb",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/decode_bench.json"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 39.64,
+    "log": "bench_logs/14_decode_bench.log"
+  },
+  {
+    "name": "15_npu_eval_long",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/npu_eval.py",
+      "/root/.cache/qwen35_work/fp8",
+      "/root/.cache/qwen35_work/qwen35-9b-1card-sdk5-p256.fxb",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/eval_npu_long.json"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 12.29,
+    "log": "bench_logs/15_npu_eval_long.log"
+  },
+  {
+    "name": "16_cpu_text_check_long",
+    "cmd": [
+      "/root/miniconda3/envs/porting/bin/python",
+      "-u",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/npu/cpu_text_check.py",
+      "/root/.cache/qwen35_work/fp8",
+      "/root/kyeongbin/programming/furiosa_npu_porting/qwen35_9b_fp8/bench_logs/eval_npu_long.json"
+    ],
+    "rc": 0,
+    "timed_out": false,
+    "elapsed_s": 64.16,
+    "log": "bench_logs/16_cpu_text_check_long.log"
+  }
+]

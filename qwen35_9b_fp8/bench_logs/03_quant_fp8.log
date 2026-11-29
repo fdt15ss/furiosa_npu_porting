@@ -1,0 +1,5 @@
+model.safetensors-00001-of-00004.safetensors done 8 s total 4.7 GB
+model.safetensors-00002-of-00004.safetensors done 25 s total 7.2 GB
+model.safetensors-00003-of-00004.safetensors done 42 s total 9.8 GB
+model.safetensors-00004-of-00004.safetensors done 49 s total 11.9 GB
+quantized 200 dropped mtp 15 f32->bf16 48 kept 960

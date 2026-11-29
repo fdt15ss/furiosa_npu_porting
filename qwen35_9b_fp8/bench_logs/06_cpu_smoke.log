@@ -1,0 +1,19 @@
+params 8.953803264
+meta buffers 0 []
+prompt tokens 28
+loaded wen35_work/raw 0 s
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+forward 1 s top5 [71093, 727, 2, 12305, 25075]
+loaded wen35_work/fp8 13 s
+forward 1 s top5 [71093, 727, 2, 12305, 25075]
+cosine 0.9964352250099182 rmse 0.17186321318149567 top1 match True
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+gen 7 s
+TEXT: ```python
+def reverse_string(s: str) -> str:
+    return s[::-1]
+```<|im_end|>
+<|endoftext|>
+SMOKEDONE
