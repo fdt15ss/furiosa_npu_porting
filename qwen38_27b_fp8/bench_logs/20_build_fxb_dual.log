@@ -1,0 +1,1 @@
+skip /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/qwen38-27b-2card-tp16-sdk5-p256.fxb (already exists, 196268118 bytes; pass --force or set FORCE_COMPILE=1 to rebuild)

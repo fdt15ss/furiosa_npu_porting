@@ -1,0 +1,10 @@
+official fp8 (no mtp) 400 rule 400 only official [] only rule []
+50 tensors 21 s
+100 tensors 43 s
+150 tensors 64 s
+200 tensors 85 s
+250 tensors 106 s
+300 tensors 127 s
+350 tensors 148 s
+400 tensors 169 s
+compared 400 tensors: scale match 100.0000%, fp8 byte match 98.4085%, rel err ours 0.02647 official 0.02652

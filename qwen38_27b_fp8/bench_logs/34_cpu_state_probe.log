@@ -1,0 +1,22 @@
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/root/miniconda3/envs/porting/lib/python3.12/site-packages/torch/nn/modules/module.py:1787: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+code      none      [71093, 12305, 198, 727, 9637, 3773, 1104] '```python\ndef reverse_string(s'
+code      ssm_bf16  [71093, 12305, 198, 727, 9637, 3773, 1104] '```python\ndef reverse_string(s'
+code      conv_zero [71093, 12305, 198, 727, 9637, 3773, 1104] '```python\ndef reverse_string(s'
+korean    none      [178031, 148928, 154735, 159951, 16072, 159301, 151396] '대한민국의 수도는 서울입니다'
+korean    ssm_bf16  [178031, 148928, 154735, 159951, 16072, 159301, 151396] '대한민국의 수도는 서울입니다'
+korean    conv_zero [178031, 148928, 154735, 159951, 16072, 159301, 151396] '대한민국의 수도는 서울입니다'
+reason    none      [1206, 1423, 279, 5289, 4478, 314, 279] 'To find the average speed of the'
+reason    ssm_bf16  [1206, 1423, 279, 5289, 4478, 314, 279] 'To find the average speed of the'
+reason    conv_zero [1206, 1423, 279, 5289, 4478, 314, 279] 'To find the average speed of the'
+long_200  none      [16, 17, 248046, 198, 248044, 248045, 248045] '12<|im_end|>\n<|endoftext|><|im_start|><|im_start|>'
+long_200  ssm_bf16  [16, 17, 248046, 198, 248044, 248045, 248045] '12<|im_end|>\n<|endoftext|><|im_start|><|im_start|>'
+long_200  conv_zero [16, 17, 248046, 198, 248044, 248045, 248045] '12<|im_end|>\n<|endoftext|><|im_start|><|im_start|>'
+long_500  none      [760, 1414, 16661, 314, 279, 11316, 328] 'The text consists of the sentence "'
+long_500  ssm_bf16  [760, 1414, 16661, 314, 279, 11316, 328] 'The text consists of the sentence "'
+long_500  conv_zero [760, 1414, 16661, 314, 279, 11316, 328] 'The text consists of the sentence "'

@@ -1,0 +1,34 @@
+devices npu:4,npu:5 fxb /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/qwen38-27b-2card-tp16-sdk5-p256.fxb
+[2m2026-11-30T04:52:27.175289976Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m Using FXB: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/qwen38-27b-2card-tp16-sdk5-p256.fxb
+[2m2026-11-30T04:52:27.184899492Z[0m [33m WARN[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m FXB manifest has no hub_repo_id; deriving the L3 cache namespace from the architecture fingerprint instead (model_id=Qwen3_5ForConditionalGeneration). L3 stays enabled.
+[2m2026-11-30T04:52:27.184945853Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m Device mesh: 1 DP group(s), TP=16, PP=1, devices=npu:4,npu:5
+[2m2026-11-30T04:52:27.184997155Z[0m [32m INFO[0m [2mpe_runtime::context::handle[0m[2m:[0m opening TpGroup [3mid[0m[2m=[0mTpGroupId(npu4-5) [3mtopology[0m[2m=[0mRingTopology { kind: Cluster, sqpoll_cpus: None }
+[2m2026-11-30T04:52:27.261601841Z[0m [32m INFO[0m [2mpe_runtime::context[0m[2m:[0m Memory dump thread for TpGroupId(npu4-5) started
+[2m2026-11-30T04:52:27.261696063Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m Loading DP group 1/1: PP=1, devices=[TpGroupId(npu4-5)]
+[2m2026-11-30T04:52:27.269888008Z[0m [32m INFO[0m [2mpe_runtime::cpu_buffer::alloc[0m[2m:[0m Support for huge page size of 2 MiB has been detected.
+[2m2026-11-30T04:52:28.300081262Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m   PP rank 1/1: device=TpGroupId(npu4-5), layers=0..64
+[2m2026-11-30T04:52:31.561715636Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m   PP rank 0: explicit_shared_io_reserve=4096 MB
+[2m2026-11-30T04:52:31.56188796Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m   PP rank 0: kv_cache_budget=30667 MB
+[2m2026-11-30T04:52:31.561899941Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m DP group 0: kv_cache_per_device=30667 MB
+[2m2026-11-30T04:52:31.561975472Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager::pool_plan[0m[2m:[0m Configured KV cache blocks, global_num_blocks: 492775, aux_num_blocks: None, ssm_num_blocks: Some(208)
+[2m2026-11-30T04:52:31.561988543Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m DP group 0: SSM state cache: 96 tensors, 15268 MB
+[2m2026-11-30T04:52:33.31610543Z[0m [32m INFO[0m [2mfuriosa_generator::structured_output::manager[0m[2m:[0m Initializing structured output manager. Preferred backend: Auto
+[2m2026-11-30T04:52:33.626924408Z[0m [33m WARN[0m [2mxgrammar[0m[2m:[0m Provided vocab_size 248320 does not match tokenizer vocab size 248077. Using provided vocab_size.
+[2m2026-11-30T04:52:33.847655213Z[0m [32m INFO[0m [2mfuriosa_generator::structured_output::manager[0m[2m:[0m XGrammar backend is initialized.
+[2m2026-11-30T04:52:34.727320161Z[0m [32m INFO[0m [2mfuriosa_generator::structured_output::manager[0m[2m:[0m LLGuidance backend is initialized.
+[2m2026-11-30T04:52:34.727383532Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::generator[0m[2m:[0m DP entry DpId(0) → PP devices [TpGroupId(npu4-5)]
+[2m2026-11-30T04:52:34.753180491Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager[0m[2m:[0m Initialize KVCacheManager with config: KVCacheConfig(kv_cache_memory: {TpGroupId(npu4-5): NpuBuffer { offset: 0x100000000, size: 0x77cbbf600, location: TpGroupId(npu4-5), mem_type: Dram, end: High }}, KVCachePlan(global_attention_config: LayerConfig(attention_type: Global, unit_block_size: 1024, block_size: 2048, num_chips: 2), global_kv_cache_tensors: 32, aux_attention_config: None, aux_kv_cache_tensors: 0)), is_prefix_cache_enabled: true
+[2m2026-11-30T04:52:34.753393166Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager::pool_plan[0m[2m:[0m Configured KV cache blocks, global_num_blocks: 492775, aux_num_blocks: None, ssm_num_blocks: Some(208)
+[2m2026-11-30T04:52:34.753481598Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager[0m[2m:[0m Configured host KV cache blocks, global_host_blocks: 0, aux_host_blocks: 0, global_staging_blocks: 0, aux_staging_blocks: 0, host_memory_ratio: 0, host_memory_bytes: None, configured_staging_memory_bytes: None
+[2m2026-11-30T04:52:34.775882291Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::generator[0m[2m:[0m Eager scheduler has started with: SchedulerConfig { scheduler_kind: None, npu_queue_limit: 1, max_processing_samples: 65536, profile_guided_decode_batching: false, batch_scheduling_budget_ms: 1, prefix_cache_config: PrefixCacheConfig { enabled: true, lookahead_requests: 2, ssm_state_interval: None }, kv_offload_config: KVOffloadConfig { enabled: false, host_memory_ratio: 0.0, host_memory_bytes: None, write_through_threshold: Some(2), write_back: false, staging_memory_bytes: None, overlap_l2_reload: false }, scheduling_loop_type: Some(Eager), experimental_aggressive_batching: false, max_concurrency: None, max_num_batched_tokens: None, data_parallel_routing_policy: Scoring, data_parallel_scoring_profile: Balanced, enable_npu_sampling: false, should_sample_inflight: true }
+[2m2026-11-30T04:52:34.775918401Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::generator[0m[2m:[0m max_model_len=2048, max_kv_len=492774, max_executable_len=2048 → effective_max_len=2048
+[2m2026-11-30T04:52:34.82398918Z[0m [32m INFO[0m [2mfuriosa_generator::safetensors[0m[2m:[0m Total size of parameters loaded: 28.3 GiB in 6.523781 s
+RESULT len 120 actual 119 median 44.9 ms min 44.7 ms
+RESULT len 250 actual 249 median 69.3 ms min 68.6 ms
+RESULT len 380 actual 379 median 110.1 ms min 109.5 ms
+RESULT len 500 actual 499 median 135.1 ms min 134.5 ms
+RESULT len 1000 actual 999 median 265.8 ms min 265.3 ms
+RESULT len 1500 actual 1499 median 395.4 ms min 394.8 ms
+RESULT len 1900 actual 1899 median 502.5 ms min 499.6 ms
+[2m2026-11-30T04:52:44.732574704Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager[0m[2m:[0m Resetting prefix cache with 33680 NPU global blocks, 0 host global blocks, and 0 aux blocks.
+[2m2026-11-30T04:52:44.739316874Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::generator[0m[2m:[0m Scheduler exits normally

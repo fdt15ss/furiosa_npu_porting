@@ -1,0 +1,2 @@
+mtp.safetensors only mtp, skipped
+kept 1584 dropped mtp 22 f32->bf16 0 size GB 30.4 quant {'activation_scheme': 'dynamic', 'fmt': 'e4m3', 'quant_method': 'fp8', 'weight_block_size': [128, 128]} not_convert 882

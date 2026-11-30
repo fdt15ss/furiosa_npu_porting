@@ -1,0 +1,1740 @@
+GDN_SNAP_F32=1 GDN_CONV_FIX=1 GDN_MAX_SEQ=256 out=/root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/qwen38-27b-2card-tp16-sdk5-p256.fxb cache=/root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5
+DUAL=1 tp=16
+hf_config from /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/npu/fxb_config/config.json {'hidden_size': 5120, 'intermediate_size': 17408, 'num_hidden_layers': 64, 'num_attention_heads': 24, 'num_key_value_heads': 4, 'linear_num_value_heads': 48} vision out 5120
+DUAL (2 cards, official 4-chip kernels)
+patched defaults 0
+gdn_prefill: conv snapshot from last real tokens -> /tmp/gdn_prefill_fix_glm0cz2l/gdn_prefill_lastreal.py
+[2m2026-11-29T14:50:49.117003369Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::metadata[0m[2m:[0m Using architecture Qwen3_5ForConditionalGeneration from config.json
+[2m2026-11-29T14:50:49.117852827Z[0m [32m INFO[0m [2mfuriosa_generator::engine::buckets[0m[2m:[0m computed bucket limits: max_executable_len=2048
+[2m2026-11-29T14:50:49.117966498Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build[0m[2m:[0m 
+  ──────────────────────────────────────────────────────────────────────────
+  Furiosa Executable Bundle - Build Summary  v2026.5.0-beta.3  2026-11-29 14:50:49
+  ──────────────────────────────────────────────────────────────────────────
+
+  ── Versions ─────────────────────────────────────────────────────────────
+    - furiosa-llm          2026.5.0-beta.3 (71bbd1333)
+    - furiosa-compiler     0.11.0-dev (5c8d4d6df9)
+
+  ── Config ───────────────────────────────────────────────────────────────
+    - model                fxb_config
+    - output_dir           /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/qwen38-27b-2card-tp16-sdk5-p256.fxb
+    - output_format        fxb
+    - tcc                  /root/miniconda3/envs/porting/bin/furiosa-tcc
+    - max_model_len        2048
+    - optim_level          O3
+    - concurrency          3
+    - enable_collective_dq false
+    - kernel_module        furiosa.megakernels.qwen3_5
+    - component_modules    furiosa.kernels.qwen3_5
+
+  ── Model ────────────────────────────────────────────────────────────────
+    - model_type           qwen3_5
+    - architecture         Qwen3_5ForConditionalGeneration
+    - hidden_size          5120
+    - num_attention_heads  24
+    - vocab_size           248320
+    - intermediate_size    17408
+    - num_key_value_heads  4
+    - head_dim             256
+    - num_hidden_layers    64
+    - max_position_embeddings 262144
+    - quant_method         fp8
+
+  ── Parallelism ──────────────────────────────────────────────────────────
+    - tensor_parallel_size 16
+    - pipeline_parallel_size 1
+
+  ── Buckets (47 total, 108 kernels) ──────────────────────────────────────
+    - kv_cache_blocks      8192
+    - max_cache            1024
+    - mtp                  not included
+    - sampler              included
+    - tokenwise            [1, 128, 256]
+    - sampler              [128, 256]
+    - vision_encoder (23):
+        - batch=1    num_patches=256
+        - batch=1    num_patches=400
+        - batch=1    num_patches=576
+        - batch=1    num_patches=784
+        - batch=1    num_patches=1024
+        - batch=1    num_patches=1600
+        - batch=1    num_patches=2304
+        - batch=1    num_patches=3136
+        - batch=1    num_patches=4096
+        - batch=1    num_patches=6400
+        - batch=1    num_patches=9216
+        - batch=1    num_patches=16384
+        - batch=2    num_patches=256
+        - batch=2    num_patches=400
+        - batch=2    num_patches=576
+        - batch=2    num_patches=784
+        - batch=2    num_patches=1024
+        - batch=2    num_patches=1600
+        - batch=2    num_patches=3136
+        - batch=2    num_patches=4096
+        - batch=2    num_patches=6400
+        - batch=2    num_patches=9216
+        - batch=2    num_patches=16384
+    - prefill (2):
+        - batch=1    attn=128      input_ids=128
+        - batch=1    attn=256      input_ids=256
+    - decode (1):
+        - batch=1    attn=2048     input_ids=1
+    - append (2):
+        - batch=1    attn=2048     input_ids=128
+        - batch=1    attn=2048     input_ids=256
+    - linear prefill (4):
+        - batch=1    seq_len=128
+        - batch=1    seq_len=256
+        - batch=1    seq_len=512
+        - batch=1    seq_len=1024
+    - linear decode (10):
+        - batch=1    seq_len=1
+        - batch=2    seq_len=1
+        - batch=4    seq_len=1
+        - batch=8    seq_len=1
+        - batch=16   seq_len=1
+        - batch=32   seq_len=1
+        - batch=64   seq_len=1
+        - batch=128  seq_len=1
+        - batch=256  seq_len=1
+        - batch=512  seq_len=1
+  ──────────────────────────────────────────────────────────────────────────
+
+[2m2026-11-29T14:50:49.11814285Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Generating 108 TCL kernels ...
+[2m2026-11-29T14:50:53.299142341Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Generated 108 TCL kernels successfully in 4.18s
+[2m2026-11-29T14:50:53.300197281Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m stage1 dependencies: 34 unique over 108 kernels (108 bypassed, 0 linked)
+[2m2026-11-29T14:50:53.303321461Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Compiling 34 stage1 dependencies ...
+[2m2026-11-29T14:50:53.367754472Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lin_in_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: lin_in_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_1.tc
+  required by: txt_lin_in/{"tokenwise":[128]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:50:53.340045Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/ce9c06449181d3b3
+[1/6]  Compiling from tcl to dfg
+Done in 0.005322201s
+[2/6]  Compiling from dfg to primitive
+Done in 0.002379743s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/ce9c06449181d3b3)
+[2m2026-11-29T14:50:53.368227336Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lin_in_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: lin_in_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_2.tc
+  required by: txt_lin_in/{"tokenwise":[256]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:50:53.339118Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/1d45eb995a14f281
+[1/6]  Compiling from tcl to dfg
+Done in 0.005994868s
+[2/6]  Compiling from dfg to primitive
+Done in 0.002526364s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/1d45eb995a14f281)
+[2m2026-11-29T14:50:58.306260241Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 7% | Mem: 160.9/1007.4GB (16%)
+[2m2026-11-29T14:50:58.970990634Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lin_out_broadcast:
+--- info ---------------------------------------------------
+Stage1 dependency: lin_out_broadcast
+  source: /tmp/.tmpFQhHfW/_dep_3.tc
+  required by: txt_lin_out/{"tokenwise":[1]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:50:53.401090Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/d013709294b2fe1b
+[1/6]  Compiling from tcl to dfg
+Done in 0.003661736s
+[2/6]  Compiling from dfg to primitive
+Done in 0.001536414s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.002245531s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.008486542s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370229) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370242) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370232) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370235) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370237) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/d013709294b2fe1b)
+
+Caused by:
+   0: On populating O31
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:00.711070924Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lin_in_broadcast:
+--- info ---------------------------------------------------
+Stage1 dependency: lin_in_broadcast
+  source: /tmp/.tmpFQhHfW/_dep_0.tc
+  required by: txt_lin_in/{"tokenwise":[1]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:50:53.339033Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/a61f4fcd6e78bbfd
+[1/6]  Compiling from tcl to dfg
+Done in 0.005013558s
+[2/6]  Compiling from dfg to primitive
+Done in 0.002310022s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.003638075s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.014028695s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370160) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370159) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370173) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370182) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370162) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370176) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370177) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370170) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370169) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370171) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370164) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370181) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370167) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/a61f4fcd6e78bbfd)
+
+Caused by:
+   0: On populating O66
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:00.763072137Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_in_broadcast:
+--- info ---------------------------------------------------
+Stage1 dependency: full_in_broadcast
+  source: /tmp/.tmpFQhHfW/_dep_6.tc
+  required by: txt_full_in/{"tokenwise":[1]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:00.745179Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/d42b0d57d3bd305f
+[1/6]  Compiling from tcl to dfg
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/d42b0d57d3bd305f)
+[2m2026-11-29T14:51:00.823618453Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_in_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: full_in_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_7.tc
+  required by: txt_full_in/{"tokenwise":[128]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:00.795673Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/5750712dfea8012b
+[1/6]  Compiling from tcl to dfg
+Done in 0.00715939s
+[2/6]  Compiling from dfg to primitive
+Done in 0.003390902s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/5750712dfea8012b)
+[2m2026-11-29T14:51:00.883968566Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_in_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: full_in_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_8.tc
+  required by: txt_full_in/{"tokenwise":[256]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:00.855862Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/6ccefb085778c515
+[1/6]  Compiling from tcl to dfg
+Done in 0.007164719s
+[2/6]  Compiling from dfg to primitive
+Done in 0.003370513s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/6ccefb085778c515)
+[2m2026-11-29T14:51:03.306937994Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 8% | Mem: 160.8/1007.4GB (16%)
+[2m2026-11-29T14:51:03.853700525Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lin_out_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: lin_out_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_4.tc
+  required by: txt_lin_out/{"tokenwise":[128]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:50:53.401184Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/c3c6f4e063c04cbe
+[1/6]  Compiling from tcl to dfg
+Done in 0.003734916s
+[2/6]  Compiling from dfg to primitive
+Done in 0.001508824s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.002373763s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.00928003s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370234) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370251) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370239) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370263) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370240) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370244) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370274) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370269) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/c3c6f4e063c04cbe)
+
+Caused by:
+   0: On populating O33
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:06.564953256Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_out_broadcast:
+--- info ---------------------------------------------------
+Stage1 dependency: full_out_broadcast
+  source: /tmp/.tmpFQhHfW/_dep_9.tc
+  required by: txt_full_out/{"tokenwise":[1]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:00.918006Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/e60220321aeb9173
+[1/6]  Compiling from tcl to dfg
+Done in 0.002878278s
+[2/6]  Compiling from dfg to primitive
+Done in 0.001348773s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.00201506s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.007831875s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370409) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370406) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370410) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370401) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370405) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370408) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/e60220321aeb9173)
+
+Caused by:
+   0: On populating O39
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:08.306696012Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 9% | Mem: 160.8/1007.4GB (16%)
+[2m2026-11-29T14:51:13.306256112Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 6% | Mem: 161.0/1007.4GB (16%)
+[2m2026-11-29T14:51:14.231569459Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lin_out_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: lin_out_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_5.tc
+  required by: txt_lin_out/{"tokenwise":[256]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:50:59.007620Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/7b162e885bbd71a6
+[1/6]  Compiling from tcl to dfg
+Done in 0.0041815s
+[2/6]  Compiling from dfg to primitive
+Done in 0.001621436s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.002514034s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.008940917s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370342) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370341) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370351) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370339) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370349) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370353) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370358) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370357) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/7b162e885bbd71a6)
+
+Caused by:
+   0: On populating O47
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:14.313236806Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_out_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: full_out_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_10.tc
+  required by: txt_full_out/{"tokenwise":[128]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:03.887826Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/3806938bf84c55ef
+[1/6]  Compiling from tcl to dfg
+Done in 0.003302762s
+[2/6]  Compiling from dfg to primitive
+Done in 0.001499925s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.002317663s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.008107538s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370457) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370455) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370451) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370453) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370467) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370458) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370456) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370452) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370474) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/3806938bf84c55ef)
+
+Caused by:
+   0: On populating O34
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:14.370032471Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for mlp_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: mlp_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_13.tc
+  required by: txt_mlp/{"tokenwise":[128]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:14.346302Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/154fa94f09852f2f
+[1/6]  Compiling from tcl to dfg
+Done in 0.004939128s
+[2/6]  Compiling from dfg to primitive
+Done in 0.002314742s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/154fa94f09852f2f)
+[2m2026-11-29T14:51:14.426775175Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for mlp_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: mlp_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_14.tc
+  required by: txt_mlp/{"tokenwise":[256]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:14.403028Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/af5c5dd974559e3f
+[1/6]  Compiling from tcl to dfg
+Done in 0.004911448s
+[2/6]  Compiling from dfg to primitive
+Done in 0.002322333s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/af5c5dd974559e3f)
+[2m2026-11-29T14:51:18.306856932Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 6% | Mem: 161.5/1007.4GB (16%)
+[2m2026-11-29T14:51:20.765927079Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_out_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: full_out_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_11.tc
+  required by: txt_full_out/{"tokenwise":[256]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:06.598166Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/56bcc3d77b374816
+[1/6]  Compiling from tcl to dfg
+Done in 0.003321922s
+[2/6]  Compiling from dfg to primitive
+Done in 0.001555985s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.002303883s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.008136329s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370511) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370527) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370510) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370513) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370509) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370522) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370523) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370512) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370516) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/56bcc3d77b374816)
+
+Caused by:
+   0: On populating O45
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:20.821094479Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lm_head_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: lm_head_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_16.tc
+  required by: txt_lm_head/{"tokenwise":[128]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:20.801015Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/06df9eebbb8ffa61
+[1/6]  Compiling from tcl to dfg
+Done in 0.002566765s
+[2/6]  Compiling from dfg to primitive
+Done in 0.00102262s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/06df9eebbb8ffa61)
+[2m2026-11-29T14:51:20.873670535Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lm_head_t_shard:
+--- info ---------------------------------------------------
+Stage1 dependency: lm_head_t_shard
+  source: /tmp/.tmpFQhHfW/_dep_17.tc
+  required by: txt_lm_head/{"tokenwise":[256]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:20.855043Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/9e65925e3a511310
+[1/6]  Compiling from tcl to dfg
+Done in 0.002368253s
+[2/6]  Compiling from dfg to primitive
+Done in 0.00100762s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/9e65925e3a511310)
+[2m2026-11-29T14:51:23.306230149Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 15% | Mem: 161.7/1007.4GB (16%)
+[2m2026-11-29T14:51:28.30917391Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 15% | Mem: 162.1/1007.4GB (16%)
+[2m2026-11-29T14:51:30.174678553Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_attention_bf16_dispatch:
+--- info ---------------------------------------------------
+Stage1 dependency: full_attention_bf16_dispatch
+  source: /tmp/.tmpFQhHfW/_dep_18.tc
+  required by: txt_full_attention/{"attention":[{"batch_size":1,"attention_size":128,"input_size":128}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:20.956932Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/828e7a033ee8a398
+[1/6]  Compiling from tcl to dfg
+Done in 0.010745556s
+[2/6]  Compiling from dfg to primitive
+Done in 0.00205394s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.003197162s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.02533936s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370687) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/828e7a033ee8a398)
+
+Caused by:
+   0: On populating O50
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:31.890985984Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for lm_head_broadcast:
+--- info ---------------------------------------------------
+Stage1 dependency: lm_head_broadcast
+  source: /tmp/.tmpFQhHfW/_dep_15.tc
+  required by: txt_lm_head/{"tokenwise":[1]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:14.459424Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/2ae189e12fe4e73c
+[1/6]  Compiling from tcl to dfg
+Done in 0.001798128s
+[2/6]  Compiling from dfg to primitive
+Done in 0.000836478s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.001171432s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.004552944s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370633) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370639) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/2ae189e12fe4e73c)
+
+Caused by:
+   0: On populating O10
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:33.306273381Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 20% | Mem: 161.8/1007.4GB (16%)
+[2m2026-11-29T14:51:36.434904096Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for mlp_broadcast:
+--- info ---------------------------------------------------
+Stage1 dependency: mlp_broadcast
+  source: /tmp/.tmpFQhHfW/_dep_12.tc
+  required by: txt_mlp/{"tokenwise":[1]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:14.266092Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/7bc3fb8f7470f774
+[1/6]  Compiling from tcl to dfg
+Done in 0.004771426s
+[2/6]  Compiling from dfg to primitive
+Done in 0.002163881s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.003190701s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.011547533s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370579) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370572) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370573) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370578) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370581) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370570) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370571) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/7bc3fb8f7470f774)
+
+Caused by:
+   0: On populating O53
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:38.306400716Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 13% | Mem: 161.3/1007.4GB (16%)
+[2m2026-11-29T14:51:40.64441811Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_attention_bf16_dispatch:
+--- info ---------------------------------------------------
+Stage1 dependency: full_attention_bf16_dispatch
+  source: /tmp/.tmpFQhHfW/_dep_20.tc
+  required by: txt_full_attention/{"attention":[{"batch_size":1,"attention_size":2048,"input_size":1}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:31.940613Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/32af79e26dca8ea9
+[1/6]  Compiling from tcl to dfg
+Done in 0.014644514s
+[2/6]  Compiling from dfg to primitive
+Done in 0.009860247s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.004464534s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.036889713s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370854) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/32af79e26dca8ea9)
+
+Caused by:
+   0: On populating O70
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:43.306176741Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 19% | Mem: 161.3/1007.4GB (16%)
+[2m2026-11-29T14:51:43.7129169Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_attention_bf16_dispatch:
+--- info ---------------------------------------------------
+Stage1 dependency: full_attention_bf16_dispatch
+  source: /tmp/.tmpFQhHfW/_dep_19.tc
+  required by: txt_full_attention/{"attention":[{"batch_size":1,"attention_size":256,"input_size":256}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:30.274999Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/0cae92dad319bda4
+[1/6]  Compiling from tcl to dfg
+Done in 0.019694215s
+[2/6]  Compiling from dfg to primitive
+Done in 0.002079861s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.006205092s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.05910569s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370748) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/0cae92dad319bda4)
+
+Caused by:
+   0: On populating O50
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:45.725299499Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for gated_delta_prefill:
+--- info ---------------------------------------------------
+Stage1 dependency: gated_delta_prefill
+  source: /tmp/.tmpFQhHfW/_dep_23.tc
+  required by: txt_gdn_prefill/{"linear_attention":[{"batch_size":1,"seq_len":128}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:43.747244Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/96c07e4cbcbbba93
+[1/6]  Compiling from tcl to dfg
+Done in 0.04132729s
+[2/6]  Compiling from dfg to primitive
+Done in 0.034869865s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.0342674s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.32443365s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (371092) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (371072) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371084) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371083) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371076) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371080) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371081) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371090) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371077) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371070) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371075) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371089) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371079) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371087) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371088) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/96c07e4cbcbbba93)
+
+Caused by:
+   0: On populating O763
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:46.782573025Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for gated_delta_prefill:
+--- info ---------------------------------------------------
+Stage1 dependency: gated_delta_prefill
+  source: /tmp/.tmpFQhHfW/_dep_24.tc
+  required by: txt_gdn_prefill/{"linear_attention":[{"batch_size":1,"seq_len":256}]}
+  required by: txt_gdn_prefill/{"linear_attention":[{"batch_size":1,"seq_len":512}]}
+  required by: txt_gdn_prefill/{"linear_attention":[{"batch_size":1,"seq_len":1024}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:45.758288Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/c40b58ef92268d3f
+[1/6]  Compiling from tcl to dfg
+Done in 0.040971898s
+[2/6]  Compiling from dfg to primitive
+Done in 0.034778915s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.034902167s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.29551283s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (371379) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (371380) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371371) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371388) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371384) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371382) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371381) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371385) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371391) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371393) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371383) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371375) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371374) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371392) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/c40b58ef92268d3f)
+
+Caused by:
+   0: On populating O772
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:46.871654731Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for gdn_decode:
+--- info ---------------------------------------------------
+Stage1 dependency: gdn_decode
+  source: /tmp/.tmpFQhHfW/_dep_25.tc
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":1,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":2,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":4,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":8,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":16,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":32,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":64,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":128,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":256,"seq_len":1}]}
+  required by: txt_gdn_decode/{"linear_attention":[{"batch_size":512,"seq_len":1}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:46.817171Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/ac2fb8f85a18c280
+[1/6]  Compiling from tcl to dfg
+Done in 0.005536255s
+[2/6]  Compiling from dfg to primitive
+Done in 0.002281943s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.004269973s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.014382473s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (371626) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (371610) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371624) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371627) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371631) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371617) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371618) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371611) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371619) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371609) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371620) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (371629) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/ac2fb8f85a18c280)
+
+Caused by:
+   0: On populating O69
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:47.937727662Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for random_sample:
+--- info ---------------------------------------------------
+Stage1 dependency: random_sample
+  source: /tmp/.tmpFQhHfW/_dep_26.tc
+  required by: txt_random_sample/{"sampler":[{"input_size":128}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:46.905278Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/7ed0c9a2c82ea38f
+[1/6]  Compiling from tcl to dfg
+Done in 0.033805296s
+[2/6]  Compiling from dfg to primitive
+Done in 0.07056592s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.18460828s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.5894545s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (371742) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/7ed0c9a2c82ea38f)
+
+Caused by:
+   0: On populating O48
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:48.306264032Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 3 | CPU: 9% | Mem: 161.5/1007.4GB (16%)
+[2m2026-11-29T14:51:49.402720134Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for random_sample:
+--- info ---------------------------------------------------
+Stage1 dependency: random_sample
+  source: /tmp/.tmpFQhHfW/_dep_27.tc
+  required by: txt_random_sample/{"sampler":[{"input_size":256}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:48.018011Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/dda98c3716ad2ab3
+[1/6]  Compiling from tcl to dfg
+Done in 0.051856477s
+[2/6]  Compiling from dfg to primitive
+Done in 0.14128071s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.28620136s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.7153346s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (371999) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/dda98c3716ad2ab3)
+
+Caused by:
+   0: On populating O47
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:51:49.594671647Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for qwen3_vl_32b_w16a16_vis_first:
+--- info ---------------------------------------------------
+Stage1 dependency: qwen3_vl_32b_w16a16_vis_first
+  source: /tmp/.tmpFQhHfW/_dep_28.tc
+  required by: vis_first_block/{"patchwise":[{"num_patches":256,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":400,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":576,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":784,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":1024,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":1600,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":2304,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":3136,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":4096,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":6400,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":9216,"batch_size":1}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":16384,"batch_size":1}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:49.500245Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/d9ac7f82d1f54a8f
+[1/6]  Compiling from tcl to dfg
+Done in 0.03604261s
+[2/6]  Compiling from dfg to primitive
+Done in 0.011637946s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/d9ac7f82d1f54a8f)
+[2m2026-11-29T14:51:49.661090978Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for qwen3_vl_32b_w16a16_vis_first:
+--- info ---------------------------------------------------
+Stage1 dependency: qwen3_vl_32b_w16a16_vis_first
+  source: /tmp/.tmpFQhHfW/_dep_29.tc
+  required by: vis_first_block/{"patchwise":[{"num_patches":256,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":400,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":576,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":784,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":1024,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":1600,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":3136,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":4096,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":6400,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":9216,"batch_size":2}]}
+  required by: vis_first_block/{"patchwise":[{"num_patches":16384,"batch_size":2}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:49.626906Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/659cedfd4f30b56d
+[1/6]  Compiling from tcl to dfg
+Done in 0.0120555s
+[2/6]  Compiling from dfg to primitive
+Done in 0.003686477s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/659cedfd4f30b56d)
+[2m2026-11-29T14:51:49.727723552Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for qwen3_vl_32b_w16a16_vis_mid:
+--- info ---------------------------------------------------
+Stage1 dependency: qwen3_vl_32b_w16a16_vis_mid
+  source: /tmp/.tmpFQhHfW/_dep_30.tc
+  required by: vis_mid_block/{"patchwise":[{"num_patches":256,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":400,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":576,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":784,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":1024,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":1600,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":2304,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":3136,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":4096,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":6400,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":9216,"batch_size":1}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":16384,"batch_size":1}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:49.693952Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/6d725a5c9a18745c
+[1/6]  Compiling from tcl to dfg
+Done in 0.011499294s
+[2/6]  Compiling from dfg to primitive
+Done in 0.003445515s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/6d725a5c9a18745c)
+[2m2026-11-29T14:51:49.794876562Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for qwen3_vl_32b_w16a16_vis_mid:
+--- info ---------------------------------------------------
+Stage1 dependency: qwen3_vl_32b_w16a16_vis_mid
+  source: /tmp/.tmpFQhHfW/_dep_31.tc
+  required by: vis_mid_block/{"patchwise":[{"num_patches":256,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":400,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":576,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":784,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":1024,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":1600,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":3136,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":4096,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":6400,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":9216,"batch_size":2}]}
+  required by: vis_mid_block/{"patchwise":[{"num_patches":16384,"batch_size":2}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:49.760015Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/45801b5d70eae675
+[1/6]  Compiling from tcl to dfg
+Done in 0.011420824s
+[2/6]  Compiling from dfg to primitive
+Done in 0.003441734s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/45801b5d70eae675)
+[2m2026-11-29T14:51:49.86794488Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for qwen3_vl_32b_w16a16_vis_last:
+--- info ---------------------------------------------------
+Stage1 dependency: qwen3_vl_32b_w16a16_vis_last
+  source: /tmp/.tmpFQhHfW/_dep_32.tc
+  required by: vis_last_block/{"patchwise":[{"num_patches":256,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":400,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":576,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":784,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":1024,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":1600,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":2304,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":3136,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":4096,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":6400,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":9216,"batch_size":1}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":16384,"batch_size":1}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:49.828379Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/a0c27c67f0392872
+[1/6]  Compiling from tcl to dfg
+Done in 0.014467435s
+[2/6]  Compiling from dfg to primitive
+Done in 0.004190091s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/a0c27c67f0392872)
+[2m2026-11-29T14:51:49.938049108Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for qwen3_vl_32b_w16a16_vis_last:
+--- info ---------------------------------------------------
+Stage1 dependency: qwen3_vl_32b_w16a16_vis_last
+  source: /tmp/.tmpFQhHfW/_dep_33.tc
+  required by: vis_last_block/{"patchwise":[{"num_patches":256,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":400,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":576,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":784,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":1024,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":1600,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":3136,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":4096,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":6400,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":9216,"batch_size":2}]}
+  required by: vis_last_block/{"patchwise":[{"num_patches":16384,"batch_size":2}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:49.900776Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/d595e15a29a7ac2d
+[1/6]  Compiling from tcl to dfg
+Done in 0.014587845s
+[2/6]  Compiling from dfg to primitive
+Done in 0.004175702s
+[3/6]  Compiling from primitive to kernelized
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/d595e15a29a7ac2d)
+[2m2026-11-29T14:51:53.306813158Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 2 | CPU: 7% | Mem: 162.0/1007.4GB (16%)
+[2m2026-11-29T14:51:58.306180613Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m [····················] 0/34 (0%) | Running: 2 | CPU: 19% | Mem: 161.9/1007.4GB (16%)
+[2m2026-11-29T14:52:00.003109303Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_attention_bf16_dispatch:
+--- info ---------------------------------------------------
+Stage1 dependency: full_attention_bf16_dispatch
+  source: /tmp/.tmpFQhHfW/_dep_21.tc
+  required by: txt_full_attention/{"attention":[{"batch_size":1,"attention_size":2048,"input_size":128}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:36.469185Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/6b10edb95b4528d9
+[1/6]  Compiling from tcl to dfg
+Done in 0.006871268s
+[2/6]  Compiling from dfg to primitive
+Done in 0.001359943s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.002215622s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.007467424s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370904) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (370899) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370910) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+thread '<unnamed>' (370905) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/6b10edb95b4528d9)
+
+Caused by:
+   0: On populating O49
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:52:02.778496353Z[0m [31mERROR[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m tcc subprocess failed (exit=Some(1)) for full_attention_bf16_dispatch:
+--- info ---------------------------------------------------
+Stage1 dependency: full_attention_bf16_dispatch
+  source: /tmp/.tmpFQhHfW/_dep_22.tc
+  required by: txt_full_attention/{"attention":[{"batch_size":1,"attention_size":2048,"input_size":256}]}
+--- stdout -------------------------------------------------
+
+--- stderr -------------------------------------------------
+\x1b[2m2026-11-29T14:51:40.691471Z\x1b[0m \x1b[32m INFO\x1b[0m \x1b[1mcompile_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m\x1b[1mcompile_with_results_blocking\x1b[0m\x1b[1m{\x1b[0m\x1b[3mname\x1b[0m\x1b[2m=\x1b[0m"compiler::compile_with_results_blocking" \x1b[3mcat\x1b[0m\x1b[2m=\x1b[0m"compiler"\x1b[1m}\x1b[0m\x1b[2m:\x1b[0m \x1b[2mnpu_utils::cache\x1b[0m\x1b[2m:\x1b[0m Using cache directory: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/7040096884023e47
+[1/6]  Compiling from tcl to dfg
+Done in 0.03114914s
+[2/6]  Compiling from dfg to primitive
+Done in 0.007957999s
+[3/6]  Compiling from primitive to kernelized
+Done in 0.009135331s
+[4/6]  Compiling from kernelized to prelower
+Done in 0.07936084s
+[5/6]  Compiling from prelower to postlower
+
+thread '<unnamed>' (370962) panicked at /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-compiler/crates/tactic-populator/src/tensor/mod.rs:362:90:
+called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Compilation failed: (cache at /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5/7040096884023e47)
+
+Caused by:
+   0: On populating O50
+   1: called `Result::unwrap()` on an `Err` value: self.inter_chip_axes.volume() (4) != global_config().num_chips() (2)
+
+      Location:
+          /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-ir-common/src/shape/kind/dram_shape.rs:99:9
+
+Location:
+    /usr/local/cargo/git/checkouts/npu-tools-dec42ebd45bb55cf/5c8d4d6/crates/npu-utils/src/panic.rs:22:5
+[2m2026-11-29T14:52:02.778609004Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m Stage1 dependency compilation finished: 0 succeeded, 34 failed, 34 total
+[2m2026-11-29T14:52:02.778686585Z[0m [32m INFO[0m [2mfuriosa_generator::fxb::build::pipeline[0m[2m:[0m 
+  Stage1 Dependency Report:
+    Duration     Status  Stage1 dependency
+  ──────────  ─────────  ─────────────────────────────────────────────
+           -     failed  lin_in_broadcast
+           -     failed  lin_in_t_shard
+           -     failed  lin_in_t_shard
+           -     failed  lin_out_broadcast
+           -     failed  lin_out_t_shard
+           -     failed  lin_out_t_shard
+           -     failed  full_in_broadcast
+           -     failed  full_in_t_shard
+           -     failed  full_in_t_shard
+           -     failed  full_out_broadcast
+           -     failed  full_out_t_shard
+           -     failed  full_out_t_shard
+           -     failed  mlp_broadcast
+           -     failed  mlp_t_shard
+           -     failed  mlp_t_shard
+           -     failed  lm_head_broadcast
+           -     failed  lm_head_t_shard
+           -     failed  lm_head_t_shard
+           -     failed  full_attention_bf16_dispatch
+           -     failed  full_attention_bf16_dispatch
+           -     failed  full_attention_bf16_dispatch
+           -     failed  full_attention_bf16_dispatch
+           -     failed  full_attention_bf16_dispatch
+           -     failed  gated_delta_prefill
+           -     failed  gated_delta_prefill
+           -     failed  gdn_decode
+           -     failed  random_sample
+           -     failed  random_sample
+           -     failed  qwen3_vl_32b_w16a16_vis_first
+           -     failed  qwen3_vl_32b_w16a16_vis_first
+           -     failed  qwen3_vl_32b_w16a16_vis_mid
+           -     failed  qwen3_vl_32b_w16a16_vis_mid
+           -     failed  qwen3_vl_32b_w16a16_vis_last
+           -     failed  qwen3_vl_32b_w16a16_vis_last
+
+  Build Report:
+    Duration     Status  Kernel                                        Bucket
+  ──────────  ─────────  ───────────────────────────────────────────── ────────────────────
+  ──────────  ─────────  ─────────────────────────────────────────────
+        0.0s             total (0 succeeded, 34 failed, concurrency=3)
+
+error: 34 stage1 dependency compilation(s) failed out of 34

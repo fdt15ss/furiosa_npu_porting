@@ -3,6 +3,7 @@
 !/README.md
 !/qwen36_fp8/
 !/qwen35_9b_fp8/
+!/qwen38_27b_fp8/
 !/yolo26/
 !/yoloe26/
 __pycache__/
@@ -14,3 +15,5 @@ __pycache__/
 *.safetensors
 /qwen36_fp8/_fxb & compile/compile-cache-sdk5
 /qwen35_9b_fp8/_fxb & compile/compile-cache-sdk5
+/qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5
+runner.pid
