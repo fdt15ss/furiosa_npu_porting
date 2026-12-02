@@ -1,0 +1,39 @@
+[2m2026-12-02T10:57:35.019970359Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m Using FXB: /root/kyeongbin/programming/furiosa_npu_porting/qwen38_27b_fp8/_fxb & compile/qwen38-27b-2card-tp16-sdk5-p256.fxb
+[2m2026-12-02T10:57:35.034818102Z[0m [33m WARN[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m FXB manifest has no hub_repo_id; deriving the L3 cache namespace from the architecture fingerprint instead (model_id=Qwen3_5ForConditionalGeneration). L3 stays enabled.
+[2m2026-12-02T10:57:35.034867332Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m Device mesh: 1 DP group(s), TP=16, PP=1, devices=npu:4,npu:5
+[2m2026-12-02T10:57:35.034886262Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::util[0m[2m:[0m Splitting process-wide KV staging host memory budget: total_bytes=25769803776, scheduler_instances=1, per_scheduler_bytes=25769803776, undistributed_remainder_bytes=0
+[2m2026-12-02T10:57:35.034928092Z[0m [32m INFO[0m [2mpe_runtime::context::handle[0m[2m:[0m opening TpGroup [3mid[0m[2m=[0mTpGroupId(npu4-5) [3mtopology[0m[2m=[0mRingTopology { kind: Cluster, sqpoll_cpus: None }
+[2m2026-12-02T10:57:35.086666596Z[0m [32m INFO[0m [2mpe_runtime::context[0m[2m:[0m Memory dump thread for TpGroupId(npu4-5) started
+[2m2026-12-02T10:57:35.086761306Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m Loading DP group 1/1: PP=1, devices=[TpGroupId(npu4-5)]
+[2m2026-12-02T10:57:35.096194784Z[0m [32m INFO[0m [2mpe_runtime::cpu_buffer::alloc[0m[2m:[0m Support for huge page size of 2 MiB has been detected.
+[2m2026-12-02T10:57:36.100188965Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m   PP rank 1/1: device=TpGroupId(npu4-5), layers=0..64
+[2m2026-12-02T10:57:39.630199103Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m   PP rank 0: explicit_shared_io_reserve=4096 MB
+[2m2026-12-02T10:57:39.630352184Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m   PP rank 0: kv_cache_budget=30667 MB
+[2m2026-12-02T10:57:39.630363934Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m DP group 0: kv_cache_per_device=30667 MB
+[2m2026-12-02T10:57:39.630423414Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager::pool_plan[0m[2m:[0m Configured KV cache blocks, global_num_blocks: 492775, aux_num_blocks: None, ssm_num_blocks: Some(208)
+[2m2026-12-02T10:57:39.630436194Z[0m [32m INFO[0m [2mfuriosa_generator::entrypoint[0m[2m:[0m DP group 0: SSM state cache: 96 tensors, 15268 MB
+[2m2026-12-02T10:57:41.284378319Z[0m [32m INFO[0m [2mfuriosa_generator::structured_output::manager[0m[2m:[0m Initializing structured output manager. Preferred backend: Auto
+[2m2026-12-02T10:57:41.568566014Z[0m [33m WARN[0m [2mxgrammar[0m[2m:[0m Provided vocab_size 248320 does not match tokenizer vocab size 248077. Using provided vocab_size.
+[2m2026-12-02T10:57:41.785391324Z[0m [32m INFO[0m [2mfuriosa_generator::structured_output::manager[0m[2m:[0m XGrammar backend is initialized.
+[2m2026-12-02T10:57:42.660738294Z[0m [32m INFO[0m [2mfuriosa_generator::structured_output::manager[0m[2m:[0m LLGuidance backend is initialized.
+[2m2026-12-02T10:57:42.660799924Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::generator[0m[2m:[0m DP entry DpId(0) → PP devices [TpGroupId(npu4-5)]
+[2m2026-12-02T10:57:42.685820389Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager[0m[2m:[0m Initialize KVCacheManager with config: KVCacheConfig(kv_cache_memory: {TpGroupId(npu4-5): NpuBuffer { offset: 0x100000000, size: 0x77cbbf600, location: TpGroupId(npu4-5), mem_type: Dram, end: High }}, KVCachePlan(global_attention_config: LayerConfig(attention_type: Global, unit_block_size: 1024, block_size: 2048, num_chips: 2), global_kv_cache_tensors: 32, aux_attention_config: None, aux_kv_cache_tensors: 0)), is_prefix_cache_enabled: true
+[2m2026-12-02T10:57:42.686010399Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager::pool_plan[0m[2m:[0m Configured KV cache blocks, global_num_blocks: 492775, aux_num_blocks: None, ssm_num_blocks: Some(208)
+[2m2026-12-02T10:57:42.686099079Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager[0m[2m:[0m Configured host KV cache blocks, global_host_blocks: 0, aux_host_blocks: 0, global_staging_blocks: 0, aux_staging_blocks: 0, host_memory_ratio: 0, host_memory_bytes: None, configured_staging_memory_bytes: None
+[2m2026-12-02T10:57:42.705423318Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::generator[0m[2m:[0m Eager scheduler has started with: SchedulerConfig { scheduler_kind: None, npu_queue_limit: 1, max_processing_samples: 65536, profile_guided_decode_batching: false, batch_scheduling_budget_ms: 1, prefix_cache_config: PrefixCacheConfig { enabled: true, lookahead_requests: 2, ssm_state_interval: None }, kv_offload_config: KVOffloadConfig { enabled: false, host_memory_ratio: 0.0, host_memory_bytes: None, write_through_threshold: Some(2), write_back: false, staging_memory_bytes: Some(25769803776), overlap_l2_reload: false }, scheduling_loop_type: Some(Eager), experimental_aggressive_batching: false, max_concurrency: None, max_num_batched_tokens: None, data_parallel_routing_policy: Scoring, data_parallel_scoring_profile: Balanced, enable_npu_sampling: false, should_sample_inflight: true }
+[2m2026-12-02T10:57:42.705443848Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::generator[0m[2m:[0m max_model_len=2048, max_kv_len=492774, max_executable_len=2048 → effective_max_len=2048
+[2m2026-12-02T10:57:42.757584379Z[0m [32m INFO[0m [2mfuriosa_generator::safetensors[0m[2m:[0m Total size of parameters loaded: 28.3 GiB in 6.6572556 s
+INFO:     Started server process [2901736]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:59550 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59562 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+[2m2026-12-02T10:57:52.70607355Z[0m [32m INFO[0m [2mfuriosa_generator::metrics[0m[2m:[0m [Engine 0] Avg prompt throughput: 6.1 tokens/s, Avg generation throughput: 6.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, RNGD KV cache usage: 0.0%, State cache usage: 1.0%, Prefix cache hit rate: 0.0%, Wire pipeline hit rate: 0.0%
+INFO:     127.0.0.1:45550 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+[2m2026-12-02T11:18:02.676419781Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::scheduler::memory_manager[0m[2m:[0m Resetting prefix cache with 121 NPU global blocks, 0 host global blocks, and 0 aux blocks.
+[2m2026-12-02T11:18:02.677436271Z[0m [32m INFO[0m [2mfuriosa_generator::next_gen::generator[0m[2m:[0m Scheduler exits normally
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2901736]
