@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Start the YOLO26n-seg web demo (FastAPI) and, if available, a Cloudflare tunnel.
+# Start the YOLO26n-seg web demo (FastAPI) and a public HTTPS tunnel to it.
 #
-# usage: ./run_web.sh [--env CONDA_ENV] [--python PATH] [--core N] [--no-tunnel]
+# usage: ./run_web.sh [--env CONDA_ENV] [--python PATH] [--core N] [--tunnel NAME | --no-tunnel]
 #
 # Picking the Python interpreter (first match wins):
 #   1. --python PATH  or  PYTHON_BIN=PATH
@@ -12,9 +12,13 @@
 # NPU core: --core N or YOLO26_NPU_CORE=N uses furiosa:N (npu4 = 0-7, npu5 = 8-15).
 #   Default "auto": the first core no other process is using (furiosa-smi ps).
 #
+# Public link: --tunnel NAME or TUNNEL=NAME, one of
+#   auto (default): pinggy, then localhost.run, then cloudflare; no install, uses ssh
+#   pinggy | localhostrun | cloudflare | off  (--no-tunnel = off)
+#   Free tunnels drop now and then (pinggy after 60 min); the script reconnects and
+#   prints the new link. CLOUDFLARE_TUNNEL_TOKEN runs a named Cloudflare tunnel instead.
+#
 # Other settings (env vars): PORT (8000), HOST (0.0.0.0),
-#   TUNNEL=auto|1|0 (auto: start a tunnel only if cloudflared is installed),
-#   CLOUDFLARE_TUNNEL_TOKEN (named tunnel instead of a Quick Tunnel),
 #   STARTUP_TIMEOUT seconds to wait for the server (300).
 set -euo pipefail
 
@@ -31,8 +35,9 @@ while [[ $# -gt 0 ]]; do
     -e|--env) CONDA_ENV="$2"; shift 2 ;;
     -p|--python) PYTHON_BIN="$2"; shift 2 ;;
     -c|--core) YOLO26_NPU_CORE="$2"; shift 2 ;;
-    --no-tunnel) TUNNEL=0; shift ;;
-    -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -t|--tunnel) TUNNEL="$2"; shift 2 ;;
+    --no-tunnel) TUNNEL=off; shift ;;
+    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Error: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -168,30 +173,108 @@ if ! YOLO26_NPU_CORE="$(pick_core "$YOLO26_NPU_CORE")"; then
 fi
 export YOLO26_NPU_CORE
 
+# Tunnel providers, tried in order until one hands out a URL.
 case "$TUNNEL" in
-  auto)
-    if command -v cloudflared >/dev/null 2>&1; then TUNNEL=1; else
-      echo "Note: cloudflared not found in PATH, starting without a tunnel (local only)."
-      TUNNEL=0
-    fi ;;
-  1|yes|true)
-    if ! command -v cloudflared >/dev/null 2>&1; then
-      echo "Error: TUNNEL=$TUNNEL but cloudflared not found in PATH" >&2
-      exit 1
-    fi
-    TUNNEL=1 ;;
-  *) TUNNEL=0 ;;
+  auto|1|yes|true) PROVIDERS=(pinggy localhostrun cloudflare) ;;
+  pinggy) PROVIDERS=(pinggy) ;;
+  localhostrun|localhost.run|lhr) PROVIDERS=(localhostrun) ;;
+  cloudflare|cloudflared|cf) PROVIDERS=(cloudflare) ;;
+  0|off|no|false|none) PROVIDERS=() ;;
+  *) echo "Error: unknown tunnel '$TUNNEL' (auto, pinggy, localhostrun, cloudflare, off)" >&2; exit 1 ;;
 esac
+usable=()
+for p in ${PROVIDERS[@]+"${PROVIDERS[@]}"}; do
+  case "$p" in
+    pinggy|localhostrun) command -v ssh >/dev/null 2>&1 && usable+=("$p") ;;
+    cloudflare) command -v cloudflared >/dev/null 2>&1 && usable+=("$p") ;;
+  esac
+done
+if [[ ${#PROVIDERS[@]} -gt 0 && ${#usable[@]} -eq 0 ]]; then
+  echo "Note: no tunnel tool found (need ssh, or cloudflared for cloudflare); local only."
+fi
+PROVIDERS=(${usable[@]+"${usable[@]}"})
+
+TUNNEL_DIR="$(mktemp -d)"
+KNOWN_HOSTS="${XDG_CACHE_HOME:-$HOME/.cache}/yolo26_web/known_hosts"
+mkdir -p "$(dirname "$KNOWN_HOSTS")"
+SSH_OPTS=(-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o "UserKnownHostsFile=$KNOWN_HOSTS"
+          -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes)
+
+tunnel_cmd() {
+  case "$1" in
+    pinggy) exec ssh "${SSH_OPTS[@]}" -p 443 -R "0:127.0.0.1:${PORT}" a.pinggy.io ;;
+    localhostrun) exec ssh "${SSH_OPTS[@]}" -R "80:127.0.0.1:${PORT}" nokey@localhost.run ;;
+    cloudflare) exec cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:${PORT}" ;;
+  esac
+}
+
+tunnel_url() {
+  local re
+  case "$1" in
+    pinggy) re='https://[A-Za-z0-9.-]*pinggy[A-Za-z0-9.-]*' ;;
+    localhostrun) re='https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.lhr\.life' ;;
+    cloudflare) re='https://[A-Za-z0-9-]+\.trycloudflare\.com' ;;
+  esac
+  grep -aoE "$re" "$2" 2>/dev/null | grep -vE '//(www\.|dashboard\.|admin\.|api\.)?(pinggy|localhost\.run|trycloudflare)' | head -1 || true
+}
+
+# Keep a tunnel up: on failure try the next provider, on a dropped tunnel reconnect.
+run_tunnels() {
+  local i=0 failed=0 n=${#PROVIDERS[@]}
+  while :; do
+    local p="${PROVIDERS[i]}" log="$TUNNEL_DIR/${PROVIDERS[i]}.log" url="" pid
+    echo "Opening public tunnel via $p..."
+    tunnel_cmd "$p" >"$log" 2>&1 </dev/null &
+    pid=$!
+    for _ in $(seq 1 30); do
+      url="$(tunnel_url "$p" "$log")"
+      [[ -n "$url" ]] && break
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 1
+    done
+    if [[ -n "$url" ]]; then
+      failed=0
+      echo ""
+      echo "=================================================================="
+      echo "  Public URL ($p): $url"
+      echo "=================================================================="
+      echo ""
+      wait "$pid" 2>/dev/null || true
+      echo "Tunnel via $p closed; reconnecting (the link will change)..."
+      sleep 2
+    else
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      echo "Tunnel via $p failed: $(tr -d '\r' <"$log" | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^\s*$' | tail -1)"
+      i=$(( (i + 1) % n ))
+      failed=$(( failed + 1 ))
+      if (( failed % n == 0 )); then
+        local backoff=$(( failed / n * 30 )); (( backoff > 300 )) && backoff=300
+        echo "All tunnels failed; retrying in ${backoff}s..."
+        sleep "$backoff"
+      fi
+    fi
+  done
+}
 
 UVICORN_PID=""
-CF_PID=""
+TUNNEL_PID=""
+# Kill a process and everything it started (tunnel loop -> ssh/cloudflared).
+kill_tree() {
+  # Stop the parent first so the reconnect loop cannot start a new tunnel.
+  local kid kids
+  kids="$(pgrep -P "$1" 2>/dev/null || true)"
+  kill "$1" 2>/dev/null || true
+  for kid in $kids; do kill_tree "$kid"; done
+}
 cleanup() {
   trap - EXIT INT TERM
   echo ""
   echo "Shutting down..."
-  [[ -n "$CF_PID" ]] && kill "$CF_PID" 2>/dev/null || true
+  [[ -n "$TUNNEL_PID" ]] && kill_tree "$TUNNEL_PID"
   [[ -n "$UVICORN_PID" ]] && kill "$UVICORN_PID" 2>/dev/null || true
   wait 2>/dev/null || true
+  rm -rf "$TUNNEL_DIR"
 }
 trap cleanup EXIT INT TERM
 
@@ -218,15 +301,13 @@ if [[ "$ready" != 1 ]]; then
 fi
 echo "Server ready: http://127.0.0.1:${PORT}"
 
-if [[ "$TUNNEL" == 1 ]]; then
-  if [[ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]]; then
-    echo "Starting named Cloudflare Tunnel..."
-    cloudflared tunnel --no-autoupdate run --token "$CLOUDFLARE_TUNNEL_TOKEN" &
-  else
-    echo "Starting Cloudflare Quick Tunnel (HTTPS)..."
-    cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:${PORT}" &
-  fi
-  CF_PID=$!
+if [[ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]] && command -v cloudflared >/dev/null 2>&1; then
+  echo "Starting named Cloudflare Tunnel (URL is the hostname set in the Cloudflare dashboard)..."
+  cloudflared tunnel --no-autoupdate run --token "$CLOUDFLARE_TUNNEL_TOKEN" &
+  TUNNEL_PID=$!
+elif [[ ${#PROVIDERS[@]} -gt 0 ]]; then
+  run_tunnels &
+  TUNNEL_PID=$!
 fi
 
 wait "$UVICORN_PID"
