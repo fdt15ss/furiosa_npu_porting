@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start the YOLO26n-seg web demo (FastAPI) and, if available, a Cloudflare tunnel.
 #
-# usage: ./run_web.sh [--env CONDA_ENV] [--python PATH] [--no-tunnel]
+# usage: ./run_web.sh [--env CONDA_ENV] [--python PATH] [--core N] [--no-tunnel]
 #
 # Picking the Python interpreter (first match wins):
 #   1. --python PATH  or  PYTHON_BIN=PATH
@@ -9,7 +9,10 @@
 #   3. the conda env "yolo26" (default)
 #   4. the currently active venv / conda env, then ./.venv, then python3 in PATH
 #
-# Other settings (env vars): PORT (8000), HOST (0.0.0.0), YOLO26_NPU_CORE (0),
+# NPU core: --core N or YOLO26_NPU_CORE=N uses furiosa:N (npu4 = 0-7, npu5 = 8-15).
+#   Default "auto": the first core no other process is using (furiosa-smi ps).
+#
+# Other settings (env vars): PORT (8000), HOST (0.0.0.0),
 #   TUNNEL=auto|1|0 (auto: start a tunnel only if cloudflared is installed),
 #   CLOUDFLARE_TUNNEL_TOKEN (named tunnel instead of a Quick Tunnel),
 #   STARTUP_TIMEOUT seconds to wait for the server (300).
@@ -27,8 +30,9 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -e|--env) CONDA_ENV="$2"; shift 2 ;;
     -p|--python) PYTHON_BIN="$2"; shift 2 ;;
+    -c|--core) YOLO26_NPU_CORE="$2"; shift 2 ;;
     --no-tunnel) TUNNEL=0; shift ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Error: unknown option $1 (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -36,7 +40,7 @@ done
 PORT="${PORT:-8000}"
 HOST="${HOST:-0.0.0.0}"
 STARTUP_TIMEOUT="${STARTUP_TIMEOUT:-300}"
-export YOLO26_NPU_CORE="${YOLO26_NPU_CORE:-0}"
+YOLO26_NPU_CORE="${YOLO26_NPU_CORE:-auto}"
 
 # Print the python of conda env $1, or nothing if there is no such env.
 conda_env_python() {
@@ -109,6 +113,60 @@ EOF
 then
   exit 1
 fi
+
+# Choose the NPU core. furiosa:N is core N%8 of the (N/8)-th card in furiosa-smi order.
+# A core another process holds fails with EBUSY / OutOfMemoryError at startup.
+pick_core() {
+  "$PYTHON_BIN" - "$1" <<'EOF'
+import json, re, subprocess, sys
+want = sys.argv[1]
+PES = 8
+def smi(*args):
+    try:
+        out = subprocess.run(["furiosa-smi", *args, "--format", "json"],
+                             capture_output=True, text=True, timeout=30).stdout
+        return json.loads(out or "[]")
+    except Exception:
+        return None
+info, ps = smi("info"), smi("ps")
+if not info or ps is None:
+    print(want if want != "auto" else 0)
+    print("Note: furiosa-smi unavailable, cannot check which NPU cores are free.", file=sys.stderr)
+    sys.exit(0)
+devs = [d["dev_name"] for d in info]
+busy = {}  # furiosa index -> pid
+for p in ps:
+    dev, _, cores = p.get("dev_name", "").partition(":")
+    if dev not in devs:
+        continue
+    nums = [int(n) for n in re.findall(r"\d+", cores)] or list(range(PES))
+    # "npu4:[0, 7]" / "npu4:0-3" are core ranges; mark the whole span busy.
+    span = range(min(nums), max(nums) + 1)
+    for pe in span:
+        busy[devs.index(dev) * PES + pe] = p.get("pid")
+name = lambda i: f"furiosa:{i} ({devs[i // PES]} core {i % PES})"
+if want != "auto":
+    i = int(want)
+    if i in busy:
+        print(f"Warning: {name(i)} is in use by pid {busy[i]}; startup will likely fail. "
+              f"Use --core auto to pick a free one.", file=sys.stderr)
+    print(i)
+    sys.exit(0)
+free = [i for i in range(len(devs) * PES) if i not in busy]
+if not free:
+    print("Error: every NPU core is in use:", file=sys.stderr)
+    subprocess.run(["furiosa-smi", "ps"], stdout=sys.stderr)
+    sys.exit(1)
+print(free[0])
+if busy:
+    print(f"Note: cores in use by other processes: {sorted(busy)}; picked {name(free[0])}.",
+          file=sys.stderr)
+EOF
+}
+if ! YOLO26_NPU_CORE="$(pick_core "$YOLO26_NPU_CORE")"; then
+  exit 1
+fi
+export YOLO26_NPU_CORE
 
 case "$TUNNEL" in
   auto)
