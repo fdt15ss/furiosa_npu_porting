@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuriosaAI RNGD NPU 모델 포팅 | NPU 포트폴리오</title>
+  <meta name="description" content="Qwen3.5-9B · Qwen3.6-27B · Qwen3.8-27B LLM과 YOLO 비전 모델을 FuriosaAI RNGD NPU 카드 1~2장에 포팅하고, 커널 버그를 추적해 고치며 CPU 기준값으로 정확도를 검증한 포트폴리오">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #6366f1;
+      --primary-dark: #3730a3;
+      --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.25);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-alt: #162032;
+      --bg-hover: #334155;
+      --border: #334155;
+      --border-focus: #6366f1;
+      
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-light: #cbd5e1;
+      
+      --code-bg: #0b1120;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+      --radius: 12px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --primary: #4f46e5;
+      --primary-light: #6366f1;
+      --primary-dark: #3730a3;
+      --accent: #7c3aed;
+      --accent-glow: rgba(124, 58, 237, 0.15);
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      
+      --bg: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-focus: #6366f1;
+      
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #475569;
+      
+      --code-bg: #1e293b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      letter-spacing: -0.01em;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Scroll progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      z-index: 1000;
+      transition: width 0.1s;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 999;
+      padding: 0.85rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    [data-theme="light"] .navbar {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-brand i {
+      color: var(--accent);
+      font-size: 1.35rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .theme-toggle, .btn-print {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .theme-toggle:hover, .btn-print:hover {
+      background: var(--bg-hover);
+      border-color: var(--primary);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4rem 0 3rem 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-size: 2.85rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 1.2rem;
+      background: linear-gradient(135deg, var(--text) 30%, var(--primary-light) 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 820px;
+      margin: 0 auto 2.5rem auto;
+      word-break: keep-all;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1rem;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Section Component */
+    .section {
+      margin-bottom: 4.5rem;
+    }
+
+    .section-header {
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .section-tag {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .section-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+      max-width: 800px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    /* Architecture Diagram */
+    .pipeline-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .pipeline-grid {
+      display: flex;
+      gap: 1.5rem;
+      align-items: stretch;
+      min-width: 850px;
+    }
+
+    .pipeline-step {
+      flex: 1;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .step-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .step-model {
+      font-size: 0.8rem;
+      font-family: 'Fira Code', monospace;
+      color: var(--accent);
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      width: fit-content;
+    }
+
+    .step-list {
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-top: auto;
+    }
+
+    .step-list li {
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+    }
+
+    .step-list li i {
+      color: var(--success);
+      margin-top: 0.2rem;
+      font-size: 0.75rem;
+    }
+
+    .pipeline-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 1.25rem;
+    }
+
+    /* Comparison Table */
+    .table-responsive {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.9rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-card-alt);
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    [data-theme="light"] tr:hover td {
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .badge-highlight {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    /* Tabs */
+    .tab-container {
+      margin: 1.5rem 0;
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      position: relative;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Code Blocks */
+    .code-wrapper {
+      position: relative;
+      margin: 1.25rem 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .code-header {
+      background: var(--bg-card-alt);
+      padding: 0.5rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: 'Fira Code', monospace;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-copy {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+
+    .btn-copy:hover {
+      color: var(--text);
+    }
+
+    pre code {
+      display: block;
+      padding: 1.25rem;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* Key Callout */
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: var(--bg-card-alt);
+      padding: 1.25rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: var(--primary-light);
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Interactive Simulator */
+    .simulator-container {
+      background: var(--bg-card);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: 0 0 30px var(--accent-glow);
+      position: relative;
+    }
+
+    .simulator-badge {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: var(--primary);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    .sim-input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .sim-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .sim-select, .sim-textarea {
+      width: 100%;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .sim-select:focus, .sim-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn-sim {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.75rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-sim:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .sim-result {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px dashed var(--border);
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .sim-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .sim-tag {
+      background: var(--bg-hover);
+      color: var(--text);
+      font-size: 0.82rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .sim-tag.agency { border-left: 3px solid #3b82f6; }
+    .sim-tag.dept { border-left: 3px solid #10b981; }
+    .sim-tag.doc { border-left: 3px solid #f59e0b; }
+
+    /* Field Checklist Grid */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .field-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .field-item.pass {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .field-item.fail {
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .field-status {
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .field-status.pass { color: var(--success); }
+    .field-status.fail { color: var(--danger); }
+
+    /* Grad-CAM Viewer */
+    .gradcam-box {
+      background: var(--bg-card-alt);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .gradcam-img-wrap {
+      max-width: 480px;
+      margin: 1rem auto;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      position: relative;
+    }
+
+    .gradcam-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Accordion */
+    .accordion-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      transition: var(--transition);
+    }
+
+    .accordion-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .accordion-content {
+      padding: 0 1.25rem;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      font-size: 0.9rem;
+      color: var(--text-light);
+      border-top: 1px solid transparent;
+    }
+
+    .accordion-item.open .accordion-content {
+      padding: 1rem 1.25rem;
+      max-height: 1200px;
+      border-top-color: var(--border);
+    }
+
+    .accordion-item.open .accordion-header i {
+      transform: rotate(180deg);
+    }
+
+    .accordion-header i {
+      transition: transform 0.25s ease;
+      color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 5rem;
+    }
+
+    /* Text helpers */
+    .card-heading {
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chart-heading {
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 280px;
+    }
+
+    .tab-heading {
+      font-size: 1.2rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary-light);
+    }
+
+    .tab-lead {
+      font-size: 0.92rem;
+      color: var(--text-light);
+      margin-bottom: 1.25rem;
+      word-break: keep-all;
+    }
+
+    .sub-heading {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+
+    .body-text {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+
+    .muted-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      line-height: 1.6;
+      margin-top: 0.5rem;
+    }
+
+    .plain-list {
+      list-style: none;
+      font-size: 0.9rem;
+      color: var(--text-light);
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+
+    .plain-list li { margin-bottom: 0.85rem; }
+
+    .label-list {
+      list-style: none;
+      font-size: 0.86rem;
+      line-height: 1.8;
+      color: var(--text-light);
+      word-break: keep-all;
+    }
+
+    .step-ol {
+      font-size: 0.86rem;
+      color: var(--text-light);
+      line-height: 1.8;
+      padding-left: 1.2rem;
+      word-break: keep-all;
+    }
+
+    .callout-text {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .mono-box {
+      background: var(--bg-card-alt);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      margin-bottom: 0.75rem;
+      overflow-x: auto;
+      color: var(--text-light);
+    }
+
+    table.compact th, table.compact td {
+      padding: 0.6rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    code {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85em;
+      background: rgba(139, 92, 246, 0.1);
+      padding: 0.05rem 0.3rem;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: var(--code-bg);
+      padding: 1.25rem;
+      border-radius: 0;
+      font-size: 0.85rem;
+    }
+
+    /* Project info / role */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .info-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .role-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .role-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+    }
+
+    .role-box.mine { border-left: 4px solid var(--accent); }
+    .role-box.team { border-left: 4px solid #3b82f6; }
+
+    .role-box ul {
+      margin-top: 0.6rem;
+      padding-left: 1.1rem;
+      font-size: 0.86rem;
+      color: var(--text-light);
+      line-height: 1.75;
+      word-break: keep-all;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .role-badge.mine { background: var(--accent-glow); color: var(--accent); }
+    .role-badge.team { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+    .role-badge.small { font-size: 0.7rem; padding: 0.1rem 0.5rem; }
+
+    .tab-mark {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      margin-left: 0.3rem;
+      vertical-align: middle;
+    }
+
+    .tab-mark.mine { background: var(--accent-glow); color: var(--accent); }
+    .tab-mark.team { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+
+    /* Demo */
+    .btn-sim-alt {
+      background: var(--bg-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .result-card {
+      margin: 0;
+      padding: 1.25rem;
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .result-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+      word-break: keep-all;
+    }
+
+    .mismatch-box {
+      grid-column: 1 / -1;
+      padding: 1.5rem;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      color: var(--danger);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    /* Trial cards */
+    .trial-card {
+      border-top: 4px solid var(--primary);
+    }
+
+    .trial-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .trial-title {
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .trial-body {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+
+    .trial-body p { margin-bottom: 0.5rem; }
+
+    .trial-fix {
+      padding: 0.75rem;
+      margin-top: 0.5rem;
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: #fff;
+        color: #000;
+      }
+      .navbar, .theme-toggle, .btn-print, .btn-sim, #progress-bar, #simulator {
+        display: none !important;
+      }
+      .card, .stat-card, .pipeline-step {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+      }
+      .tab-nav {
+        display: none !important;
+      }
+      .tab-content {
+        display: block !important;
+        margin-bottom: 1rem;
+      }
+      .accordion-content {
+        max-height: none !important;
+        padding: 1rem 1.25rem !important;
+      }
+      .section, .card {
+        break-inside: avoid-page;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-title { font-size: 2.1rem; }
+      .navbar { padding: 0.75rem 1rem; }
+      .nav-links { display: none; }
+      .container { padding: 1.5rem 1rem; }
+      .card { padding: 1.25rem; }
+      .simulator-container { padding: 1.5rem 1rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    /* ===== NPU 포팅 포트폴리오 추가 스타일 ===== */
+    .debug-timeline { list-style: none; padding: 0; margin: 1rem 0 0.5rem; position: relative; }
+    .debug-timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+    .debug-timeline li { position: relative; padding: 0 0 1rem 2rem; font-size: 0.9rem; color: var(--text-light); word-break: keep-all; }
+    .debug-timeline li::before { content: ""; position: absolute; left: 1px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--text-muted); }
+    .debug-timeline li.bad::before { background: var(--danger); border-color: var(--danger); }
+    .debug-timeline li.good::before { background: var(--success); border-color: var(--success); }
+    .debug-timeline li strong { color: var(--text); display: block; }
+    .fix-table td:first-child { white-space: nowrap; font-weight: 600; }
+    .stat-card .stat-num small { font-size: 1rem; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll Progress -->
+  <div id="progress-bar"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <a href="#" class="nav-brand">
+      <i class="fa-solid fa-microchip"></i>
+      <span>NPU 모델 포팅</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#overview">개요</a></li>
+      <li><a href="#architecture">진행 흐름</a></li>
+      <li><a href="#modules">핵심 사례</a></li>
+      <li><a href="#benchmark">성능</a></li>
+      <li><a href="#verification">검증</a></li>
+      <li><a href="#troubleshooting">시행착오</a></li>
+      <li><a href="#deployment">재현</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-print" onclick="window.print()" title="PDF로 저장 / 인쇄" aria-label="PDF로 저장 또는 인쇄">
+        <i class="fa-solid fa-print"></i>
+      </button>
+      <button class="theme-toggle" id="theme-btn" title="밝은/어두운 테마 전환" aria-label="테마 전환">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+      <div class="hero-badge">
+        <i class="fa-solid fa-user"></i> 개인 프로젝트 · 2026.08 – 2026.11 · FuriosaAI RNGD 서버
+      </div>
+      <h1 class="hero-title">
+        FuriosaAI RNGD NPU 모델 포팅
+      </h1>
+      <p class="hero-subtitle">
+        공식 지원 목록에 없는 LLM과 비전 모델을 RNGD NPU 카드 1~2장에서 돌렸습니다.
+        컴파일 실패, 조용히 틀리는 커널 버그, 멀티칩 NaN을 원인까지 추적해 고쳤고, 모든 결과를 CPU 기준값과 토큰 단위로 대조했습니다.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-num">5<small>계열</small></div>
+          <div class="stat-label">Qwen3.5-9B · Qwen3.6-27B · Qwen3.8-27B LLM, YOLO26·YOLOE·D-FINE 비전 모델</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">38<small>×</small></div>
+          <div class="stat-label">YOLO26n 검출 810 FPS (CPU 12스레드 21 FPS 대비)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">91<small>tok/s</small></div>
+          <div class="stat-label">Qwen3.5-9B FP8, 카드 1장 디코드 (배치 1)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">1.6<small>×</small></div>
+          <div class="stat-label">Qwen3.8-27B, 카드 2장 텐서 병렬(TP2) 디코드</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROJECT INFO -->
+    <section class="section" id="info">
+      <div class="card info-card">
+        <div class="info-grid">
+          <div>
+            <span class="info-label">기간 · 형태</span>
+            <p>2026.08 – 2026.11 · 개인 프로젝트</p>
+          </div>
+          <div>
+            <span class="info-label">하드웨어</span>
+            <p>FuriosaAI RNGD 카드 1~2장 (장당 8 PE), 컨테이너 메모리 80→200 GiB</p>
+          </div>
+          <div>
+            <span class="info-label">SDK</span>
+            <p><code>furiosa-llm</code> · <code>furiosa-tcc</code> 2026.5.0b3, <code>furiosa-kernels</code> 2026.4.0, <code>furiosa-torch</code> 2026.3.0</p>
+          </div>
+        </div>
+        <div class="role-split">
+          <div class="role-box mine">
+            <span class="role-badge mine"><i class="fa-solid fa-microchip"></i> LLM 포팅</span>
+            <ul>
+              <li>Qwen3.6-27B · Qwen3.5-9B: BF16 → Block FP8 직접 양자화, 1칩용 커널 변환</li>
+              <li>Qwen3.8-27B 공식 FP8: 카드 1장 / 2장 DP2 / 2장 TP2 구성과 비교</li>
+              <li><code>gdn_prefill</code> conv 캐시 커널 버그 발견·수정, 2칩 NaN 원인 커널 격리</li>
+            </ul>
+          </div>
+          <div class="role-box team">
+            <span class="role-badge team"><i class="fa-solid fa-eye"></i> 비전 포팅</span>
+            <ul>
+              <li>YOLO26n / Pose / Seg, YOLO11n-Pose: 미지원 연산 치환, 그래프 분할</li>
+              <li>2-PE 입력 DMA 병목을 4채널 패딩(<code>pad4</code>)으로 해소</li>
+              <li>YOLOE-26n open-vocabulary, D-FINE NPU/CPU 하이브리드 실행</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: OVERVIEW -->
+    <section class="section" id="overview">
+      <div class="section-header">
+        <span class="section-tag">Overview</span>
+        <h2 class="section-title"><i class="fa-solid fa-bullseye"></i> 해결하려는 문제</h2>
+        <p class="section-desc">벤더 SDK가 “그대로는 안 되는” 모델을 되게 만들고, 그 결과가 맞다는 것을 증명하는 것이 목표였습니다.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-heading" style="color:var(--danger);">
+            <i class="fa-solid fa-circle-exclamation"></i> 출발점의 어려움
+          </h3>
+          <ul class="plain-list">
+            <li>
+              <strong>1. 지원 목록에 없는 모델과 구성</strong><br>
+              furiosa-llm 레지스트리에는 Qwen3.5-9B 크기가 없고, 공식 Qwen3.6-27B 커널은 4칩 텐서 병렬을 전제로 합니다. 카드 1장(1칩)·2장(2칩)에서는 그대로 빌드되지 않습니다.
+            </li>
+            <li>
+              <strong>2. 에러 없이 틀리는 결과</strong><br>
+              컴파일과 실행이 성공해도 출력이 맞다는 보장이 없습니다. 실제로 자연스러운 문장인데 틀린 출력, 에러 없는 NaN을 모두 만났습니다.
+            </li>
+            <li>
+              <strong>3. 긴 빌드와 제한된 자원</strong><br>
+              FXB 빌드 한 번에 30~50분, 컨테이너 메모리 한도는 80~200 GiB입니다. 추측으로 여러 번 다시 빌드하기 어렵습니다.
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading" style="color:var(--success);">
+            <i class="fa-solid fa-circle-check"></i> 접근 방법
+          </h3>
+          <ul class="plain-list">
+            <li>
+              <strong>1. 커널 빌드 과정 안에서 최소한만 바꾸기</strong><br>
+              설치된 SDK 소스는 건드리지 않고, 빌드 프로세스 안에서 config·칩 수·특정 커널 블록만 패치합니다. 모든 패치는 환경 변수로 켜고 끌 수 있습니다.
+            </li>
+            <li>
+              <strong>2. 모든 결과를 CPU 기준값과 대조</strong><br>
+              같은 프롬프트를 CPU(PyTorch)와 NPU에서 생성해 토큰 단위로 비교하고, 갈라지면 로짓 차로 “반올림 동점”과 “버그”를 구분합니다.
+            </li>
+            <li>
+              <strong>3. 원인을 재현하고 소거법으로 격리</strong><br>
+              의심 지점을 CPU에서 똑같이 망가뜨려 재현하고, 패치를 하나씩 뺀 진단용 빌드로 원인 커널을 좁힙니다.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PIPELINE -->
+    <section class="section" id="architecture">
+      <div class="section-header">
+        <span class="section-tag">Porting Pipeline</span>
+        <h2 class="section-title"><i class="fa-solid fa-network-wired"></i> LLM 포팅 진행 흐름</h2>
+        <p class="section-desc">모델마다 <code>run.sh</code> 하나로 다운로드부터 결과 문서(RESULTS.md) 생성까지 단계별 로그를 남기며 실행됩니다.</p>
+      </div>
+
+      <div class="pipeline-wrapper">
+        <div class="pipeline-grid">
+          <div class="pipeline-step">
+            <span class="step-badge">Step 01</span>
+            <h4 class="step-title"><i class="fa-solid fa-download"></i> 받기 · 검증</h4>
+            <span class="step-model">HF 커밋 고정 · SHA256</span>
+            <ul class="step-list">
+              <li><i class="fa-solid fa-check"></i> 커밋 해시를 고정해 다운로드</li>
+              <li><i class="fa-solid fa-check"></i> 샤드 SHA256 검증</li>
+            </ul>
+          </div>
+
+          <div class="pipeline-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+          <div class="pipeline-step">
+            <span class="step-badge">Step 02</span>
+            <h4 class="step-title"><i class="fa-solid fa-compress"></i> FP8 양자화</h4>
+            <span class="step-model">E4M3 · 128×128 블록</span>
+            <ul class="step-list">
+              <li><i class="fa-solid fa-check"></i> 공식 FP8 스키마와 같은 규칙</li>
+              <li><i class="fa-solid fa-check"></i> BF16 대비 logits 코사인 확인</li>
+            </ul>
+          </div>
+
+          <div class="pipeline-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+          <div class="pipeline-step">
+            <span class="step-badge">Step 03</span>
+            <h4 class="step-title"><i class="fa-solid fa-hammer"></i> FXB 빌드</h4>
+            <span class="step-model">furiosa-tcc · 커널 패치</span>
+            <ul class="step-list">
+              <li><i class="fa-solid fa-check"></i> 칩 수·config·커널 블록 패치</li>
+              <li><i class="fa-solid fa-check"></i> 드라이런 후 실제 빌드</li>
+            </ul>
+          </div>
+
+          <div class="pipeline-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+          <div class="pipeline-step">
+            <span class="step-badge">Step 04</span>
+            <h4 class="step-title"><i class="fa-solid fa-scale-balanced"></i> CPU 대조</h4>
+            <span class="step-model">greedy · teacher-forcing</span>
+            <ul class="step-list">
+              <li><i class="fa-solid fa-check"></i> NPU·CPU 토큰 비교</li>
+              <li><i class="fa-solid fa-check"></i> 1,000토큰 이상 긴 프롬프트</li>
+            </ul>
+          </div>
+
+          <div class="pipeline-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+          <div class="pipeline-step">
+            <span class="step-badge">Step 05</span>
+            <h4 class="step-title"><i class="fa-solid fa-gauge-high"></i> 벤치마크</h4>
+            <span class="step-model">prefill · decode · throughput</span>
+            <ul class="step-list">
+              <li><i class="fa-solid fa-check"></i> 프리필 지연, 디코드 tok/s</li>
+              <li><i class="fa-solid fa-check"></i> 동시 요청 처리량 (1장/DP2/TP2)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CASES -->
+    <section class="section" id="modules">
+      <div class="section-header">
+        <span class="section-tag">Key Cases</span>
+        <h2 class="section-title"><i class="fa-solid fa-cubes"></i> 핵심 사례</h2>
+        <p class="section-desc">가장 오래 걸렸고 가장 많이 배운 세 가지 문제입니다. 각 탭은 목표 → 문제 → 원인 → 해결 → 검증 순서입니다.</p>
+      </div>
+
+      <div class="tab-container">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="switchTab(event, 'tab-9b')">1. Qwen3.5-9B conv 캐시 버그</button>
+          <button class="tab-btn" onclick="switchTab(event, 'tab-tp2')">2. Qwen3.8-27B 2칩 TP2</button>
+          <button class="tab-btn" onclick="switchTab(event, 'tab-yolo')">3. YOLO26 입력 DMA 병목</button>
+        </div>
+
+        <!-- TAB 1 -->
+        <div class="tab-content active" id="tab-9b">
+          <h3 class="tab-heading">그럴듯하지만 틀린 출력 잡아내기</h3>
+          <p class="tab-lead">컴파일이 통과하고 문장도 자연스러웠지만, CPU와 비교하자 5개 프롬프트가 모두 틀렸습니다.</p>
+
+          <div class="grid-2">
+            <div>
+              <h4 class="sub-heading"><i class="fa-solid fa-flag"></i> 목표</h4>
+              <p class="body-text">Qwen3.5-9B를 공식 FP8 규칙으로 직접 양자화해 RNGD 카드 1장에서 실행합니다. Qwen3.5-9B는 furiosa-llm 레지스트리에 없는 크기라, 가장 가까운 Qwen3.6-27B FP8 커널 경로를 탑니다. 커널 빌더가 config에서 차원을 계산하는 점을 확인하고, <strong>빌드 프로세스 안에서 커널이 읽는 hf_config만 Qwen3.5-9B 값으로 바꿔</strong> Qwen3.6-27B 경로를 재사용했습니다.</p>
+
+              <h4 class="sub-heading"><i class="fa-solid fa-bug"></i> 문제 ① 컴파일 실패</h4>
+              <p class="body-text">첫 빌드(47.7분)에서 109개 커널 중 <code>gdn_prefill</code> 4개만 실패했습니다. Qwen3.6-27B(값 헤드 48)에선 통과하고 Qwen3.5-9B(값 헤드 32)에서만 나는 오류였습니다.</p>
+              <div class="mono-box">Compilation failed: loop-carried state T584 aliases a dynamically-addressed IndexAccess output; a carried state must have a loop-invariant base address</div>
+              <p class="body-text">커널 하나만 떼어 변형 4가지를 단독 컴파일해 비교했고, <strong>루프 안 스냅샷은 BF16, 루프 뒤에 F32로 변환</strong>하는 변형만 통과했습니다. 이 반올림이 출력에 영향이 없는지는 CPU에서 같은 반올림을 넣어 확인했습니다(첫 디코드 로짓 최대 0.16 변화, 토큰 동일).</p>
+
+              <h4 class="sub-heading"><i class="fa-solid fa-bug"></i> 문제 ② 틀린 출력</h4>
+              <p class="body-text">빌드 후 CPU 기준값과 <strong>5개 모두</strong> 1~10번째 토큰에서 갈라졌습니다. “대한민국의 수도는”이 <code>대한는 서울입니다.</code>로 나왔고, 이 토큰은 CPU 기준 <strong>3,303위</strong>(로짓 차 19.6)였습니다. 갈라지는 지점은 대부분 프리필 직후 첫 디코드 토큰이었습니다.</p>
+            </div>
+
+            <div>
+              <h4 class="sub-heading"><i class="fa-solid fa-magnifying-glass"></i> 원인 분석</h4>
+              <p class="body-text">“첫 디코드에서만 틀린다”는 점에서 프리필이 넘겨주는 상태를 의심했고, <strong>CPU에서 상태를 일부러 망가뜨려 NPU 출력이 재현되는지</strong> 보는 스크립트(<code>cpu_state_probe.py</code>)를 만들었습니다.</p>
+              <div class="callout" style="border-left-color: var(--danger);">
+                <div class="callout-title" style="color: var(--danger);"><i class="fa-solid fa-crosshairs"></i> 결정적 관찰</div>
+                CPU에서 프리필 직후 conv 상태(최근 3토큰)를 0으로 만들자, NPU의 틀린 출력이 <strong>토큰 하나까지 그대로</strong> 재현됐습니다.
+              </div>
+              <p class="body-text">근본 원인은 버전 간 계약 불일치였습니다. 2026.4 <code>gdn_prefill</code>은 청크(32토큰)의 마지막 3칸을 conv 캐시로 저장하는데, 2026.5 런타임은 프롬프트를 오른쪽으로 패딩합니다. 프롬프트가 청크 경계에서 끝나지 않으면 저장되는 3칸이 패딩(0)이 됩니다. 입출력 시그니처가 같아서 에러 없이 틀린 값만 나왔습니다.</p>
+
+              <h4 class="sub-heading"><i class="fa-solid fa-screwdriver-wrench"></i> 해결</h4>
+              <p class="body-text">스냅샷 위치를 “청크 끝과 실제 길이 중 작은 쪽”으로 바꿨습니다. 마스크의 차분으로 마지막 실제 토큰의 one-hot을 만들고, 시프트한 텐서와 einsum해 3토큰을 고릅니다. 0/1 선택이라 BF16에서도 오차가 없습니다. <code>GDN_CONV_FIX=0</code>으로 수정 전 커널을 다시 빌드할 수 있게 남겼습니다.</p>
+
+              <h4 class="sub-heading"><i class="fa-solid fa-clock-rotate-left"></i> 디버깅 타임라인</h4>
+              <ol class="debug-timeline">
+                <li class="bad"><strong>1차 빌드 · 47.7분 · 105/109</strong><code>gdn_prefill</code> 4개 컴파일 실패</li>
+                <li><strong>커널 단독 컴파일, 변형 4가지 비교</strong>BF16 스냅샷 + 루프 뒤 F32 변환만 통과</li>
+                <li class="bad"><strong>2차 빌드 · 109/109 통과</strong>출력은 자연스럽지만 CPU와 5/5 불일치</li>
+                <li><strong>CPU 상태 조작 실험</strong>conv 상태를 0으로 → NPU 오답 재현 → 원인 확정</li>
+                <li class="good"><strong>3차 빌드 · 8.7분 · 109/109</strong>conv 스냅샷 수정, CPU와 일치</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:1rem;">
+            <div class="result-card"><div class="result-label">짧은 프롬프트 일치 (수정 전 → 후)</div><div class="result-value">0/5 → 3/5</div><p class="muted-note">나머지 2개는 CPU 1·2위 로짓 차 0~0.125인 동점</p></div>
+            <div class="result-card"><div class="result-label">긴 프롬프트 (1,000~1,850토큰)</div><div class="result-value">183 / 186</div><p class="muted-note">NPU 토큰이 CPU 1위와 같은 비율, 최대 로짓 차 0.75</p></div>
+            <div class="result-card"><div class="result-label">디코드 · 프리필 999토큰</div><div class="result-value">91 tok/s · 112 ms</div><p class="muted-note">FXB 104 MB, NPU 로드 6초</p></div>
+          </div>
+        </div>
+
+        <!-- TAB 2 -->
+        <div class="tab-content" id="tab-tp2">
+          <h3 class="tab-heading">카드 2장에 모델 하나 나눠 올리기</h3>
+          <p class="tab-lead">공식 커널은 4칩 전제입니다. 2칩(카드 2장) 텐서 병렬을 동작시키고, 데이터 병렬과 비교했습니다.</p>
+
+          <h4 class="sub-heading"><i class="fa-solid fa-list-ol"></i> TP2까지 고친 네 가지</h4>
+          <div class="table-responsive">
+            <table class="fix-table">
+              <thead><tr><th>문제</th><th>증상</th><th>수정</th></tr></thead>
+              <tbody>
+                <tr><td>칩 수</td><td>커널 34개 모두 <code>inter_chip_axes (4) != num_chips (2)</code></td><td><code>num_chip=2</code>, 칩 간 <code>all_reduce</code>는 공식 커널대로 유지</td></tr>
+                <tr><td>RoPE 패치</td><td><code>axis T2 is undefined</code></td><td>Chip 힌트가 붙은 문장까지 매칭. 일부만 바뀌면 커널 생성 단계에서 바로 멈추게 방어</td></tr>
+                <tr><td>F32 SSM 스냅샷</td><td>Qwen3.5-9B와 같은 컴파일 오류</td><td>Qwen3.5-9B에서 만든 BF16 스냅샷 변형 재사용</td></tr>
+                <tr><td>토큰 분할 커널</td><td>빌드·실행은 되지만 <span class="badge-warning">logits 전부 NaN</span>, 출력 <code>!!!!</code></td><td>분할(<code>*_t_shard</code>) 커널을 끄고 broadcast 커널만 사용</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <h4 class="sub-heading"><i class="fa-solid fa-magnifying-glass"></i> NaN 원인 격리</h4>
+              <p class="body-text">에러 메시지가 없어 가장 까다로웠습니다. logprob을 찍어 NaN인지부터 확인한 뒤, <strong>의심 패치를 하나씩 뺀 진단용 FXB</strong>로 범위를 좁혔습니다.</p>
+              <ul class="label-list">
+                <li><i class="fa-solid fa-xmark" style="color:var(--danger);"></i> conv 수정만 뺀 빌드 → 여전히 NaN (conv 수정은 무관)</li>
+                <li><i class="fa-solid fa-check" style="color:var(--success);"></i> 토큰 분할 커널만 끈 빌드 → CPU와 같은 토큰 (원인 격리)</li>
+              </ul>
+              <p class="body-text">1장용 FXB의 커널 코드(TCL)가 이번 수정 전과 <strong>바이트 단위로 같음</strong>을 확인해, 2장 경로 수정이 기존 1장 결과를 건드리지 않음을 보장했습니다.</p>
+            </div>
+            <div>
+              <h4 class="sub-heading"><i class="fa-solid fa-circle-check"></i> 검증</h4>
+              <ul class="label-list">
+                <li><i class="fa-solid fa-check" style="color:var(--success);"></i> TP2: 짧은 프롬프트 5개 <strong>모두</strong> CPU와 토큰까지 일치 (로짓 차 0)</li>
+                <li><i class="fa-solid fa-check" style="color:var(--success);"></i> 1장: 긴 프롬프트 3개에서 NPU 토큰 186/189가 CPU 1위와 같음</li>
+                <li><i class="fa-solid fa-check" style="color:var(--success);"></i> 직접 만든 양자화 코드로 BF16을 다시 양자화 → 공식 FP8과 스케일 100%, FP8 바이트 98.41% 일치</li>
+              </ul>
+              <div class="callout">
+                <div class="callout-title"><i class="fa-solid fa-lightbulb"></i> 구성 선택 기준</div>
+                요청 하나를 빨리 끝내야 하면 <strong>TP2</strong>(디코드 1.6배, 프리필 17~18% 단축). 동시 요청 2개 정도면 카드마다 복제본을 둔 <strong>DP2</strong>가 가장 높고(70.0 대 54.8 tok/s), 8개 이상에선 TP2가 근소하게 앞섭니다. 차트는 <a href="#benchmark">성능</a> 섹션에 있습니다.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3 -->
+        <div class="tab-content" id="tab-yolo">
+          <h3 class="tab-heading">채널 하나 추가로 지연 38배 줄이기</h3>
+          <p class="tab-lead">PE 2개로 묶어 컴파일하면 빨라져야 하는데, 오히려 수십 배 느려졌습니다.</p>
+
+          <div class="grid-2">
+            <div>
+              <h4 class="sub-heading"><i class="fa-solid fa-bug"></i> 문제</h4>
+              <p class="body-text">YOLO26n을 2-PE fusion으로 컴파일하면 단일 스트림 지연이 <strong>86.73 ms</strong>까지 늘었습니다. 연산이 아니라 3채널 RGB 입력을 옮기는 DMA가 병목이었습니다.</p>
+              <h4 class="sub-heading"><i class="fa-solid fa-screwdriver-wrench"></i> 해결</h4>
+              <p class="body-text">입력에 0 채널을 하나 붙여 4채널(<code>1×4×640×640</code>, <code>pad4</code>)로 만들고, 첫 Conv 가중치에도 해당 채널에 0 가중치를 이어 붙였습니다. 출력은 수학적으로 동일합니다. 1-PE 지연도 4.00 → 2.82 ms로 줄었습니다.</p>
+              <div class="grid-2">
+                <div class="result-card"><div class="result-label">2-PE, 3채널</div><div class="result-value" style="color:var(--danger);">86.73 ms</div></div>
+                <div class="result-card"><div class="result-label">2-PE, pad4 (p50)</div><div class="result-value" style="color:var(--success);">2.29 ms</div></div>
+              </div>
+            </div>
+            <div>
+              <h4 class="sub-heading"><i class="fa-solid fa-puzzle-piece"></i> 그 밖에 해결한 것</h4>
+              <ul class="label-list">
+                <li><i class="fa-solid fa-check" style="color:var(--success);"></i> 컴파일러 미지원 연산(<code>ConvTranspose2d</code>, <code>grid_sampler</code>, <code>max_pool2d(stride=1)</code>, <code>F.pad</code>, NMS)을 동등한 지원 연산(1×1 Conv + PixelShuffle 등)으로 치환하거나 CPU로 분리</li>
+                <li><i class="fa-solid fa-check" style="color:var(--success);"></i> Seg: 본체와 Proto를 한 그래프로 묶으면 80 GiB 한도를 넘어 컴파일 중 OOM → 2-그래프 분리, 마스크 IoU 0.991~0.998</li>
+                <li><i class="fa-solid fa-check" style="color:var(--success);"></i> D-FINE: Backbone+Encoder는 NPU, Decoder는 CPU (박스 오차 0.70~1.17 px)</li>
+                <li><i class="fa-solid fa-check" style="color:var(--success);"></i> YOLOE: COCO 80클래스 텍스트 임베딩을 모델에 융합해 open-vocabulary 검출 (CPU 대비 코사인 ≥ 0.9988)</li>
+              </ul>
+              <div class="callout">
+                <div class="callout-title"><i class="fa-solid fa-lightbulb"></i> 구성 선택 기준</div>
+                단일 스트림 최저 지연이 목표면 <strong>2-PE pad4</strong>, 카드 전체 처리량이 목표면 <strong>1-PE pad4를 8개 복제</strong>(1,458.6 FPS)가 유리합니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BENCHMARK -->
+    <section class="section" id="benchmark">
+      <div class="section-header">
+        <span class="section-tag">Benchmark</span>
+        <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> 성능 측정 결과</h2>
+        <p class="section-desc">측정일 2026-11-26 ~ 2026-11-30. 프리필은 프리픽스 캐시 미사용 중앙값, 디코드는 배치 1, 처리량은 프롬프트 128 · 요청당 256토큰 생성 기준입니다.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="chart-heading"><i class="fa-solid fa-chart-simple"></i> Qwen3.8-27B 동시 요청별 처리량</h3>
+          <div class="chart-box">
+            <canvas id="throughputChart" role="img" aria-label="카드 1장, DP2, TP2의 동시 요청 수별 처리량 막대 그래프"></canvas>
+          </div>
+          <p class="muted-note">요청 1개는 TP2가 1.6배. 동시 2개에선 DP2가 가장 높고, 8개에선 TP2(161.0)가 DP2(154.1)를 근소하게 앞섭니다.</p>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-heading"><i class="fa-solid fa-arrow-trend-up"></i> 프롬프트 길이별 프리필 지연</h3>
+          <div class="chart-box">
+            <canvas id="prefillChart" role="img" aria-label="모델과 구성별 프롬프트 길이에 따른 프리필 지연 그래프"></canvas>
+          </div>
+          <p class="muted-note">지연이 길이에 거의 선형으로 늘어납니다. 1,899토큰에서 Qwen3.8-27B 1장 615 ms → TP2 503 ms, Qwen3.5-9B 209 ms.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="chart-heading"><i class="fa-solid fa-eye"></i> 비전 모델 8코어 처리량 (후처리 포함)</h3>
+          <div class="chart-box">
+            <canvas id="visionChart" role="img" aria-label="비전 모델별 8코어 FPS 가로 막대 그래프"></canvas>
+          </div>
+          <p class="muted-note">CPU 12스레드 기준 약 21 FPS. YOLO26n 검출은 약 38배입니다.</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading" style="color:var(--accent);"><i class="fa-solid fa-microscope"></i> LLM 요약표</h3>
+          <div class="table-responsive">
+            <table class="compact">
+              <thead><tr><th>모델 · 구성</th><th>디코드</th><th>프리필 999</th><th>FXB</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Qwen3.5-9B</strong> · 1장</td><td><span class="badge-highlight">91 tok/s</span></td><td>112 ms</td><td>104 MB</td></tr>
+                <tr><td><strong>Qwen3.6-27B</strong> · 1장</td><td>30.7–34.9 tok/s</td><td>315 ms</td><td>107 MB</td></tr>
+                <tr><td><strong>Qwen3.8-27B</strong> · 1장</td><td>34.9 tok/s</td><td>321 ms</td><td>108 MB</td></tr>
+                <tr><td><strong>Qwen3.8-27B</strong> · DP2</td><td>34.8 tok/s</td><td>322 ms</td><td>108 MB ×2</td></tr>
+                <tr><td><strong>Qwen3.8-27B</strong> · TP2</td><td><span class="badge-highlight">55.9 tok/s</span></td><td>266 ms</td><td>187 MB</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted-note">같은 프롬프트(<code>code</code>, 25토큰 생성)를 Qwen3.5-9B를 CPU로 돌리면 8.3초, NPU는 0.30초.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: VERIFICATION -->
+    <section class="section" id="verification">
+      <div class="section-header">
+        <span class="section-tag">Verification</span>
+        <h2 class="section-title"><i class="fa-solid fa-scale-balanced"></i> 정확도 검증</h2>
+        <p class="section-desc">“빨라졌다”보다 “맞다”를 먼저 증명했습니다.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-heading" style="color:var(--primary-light);"><i class="fa-solid fa-list-check"></i> 검증 방법</h3>
+          <ul class="plain-list">
+            <li><strong>1. CPU 기준값과 토큰 비교</strong><br>같은 프롬프트를 CPU(PyTorch)와 NPU에서 greedy 생성해 공통 접두 길이를 셉니다.</li>
+            <li><strong>2. Teacher-forcing 검사</strong><br>갈라지면 NPU가 고른 토큰을 CPU에 넣어 그 토큰의 CPU 순위와 1위와의 로짓 차를 봅니다. 0.125 수준이면 BF16 반올림 동점, 19.6이면 버그입니다. 덕분에 Qwen3.5-9B 버그를 “FP8이라 원래 조금 다르다”로 넘기지 않았습니다.</li>
+            <li><strong>3. 원인 재현</strong><br>의심 지점을 CPU에서 똑같이 망가뜨려 NPU 오답이 재현되는지 확인합니다.</li>
+            <li><strong>4. 소거법 빌드와 재현성</strong><br>패치를 하나씩 뺀 진단 빌드로 원인을 격리합니다. 수정 전 빌드도 플래그 하나로 다시 만들 수 있고, 단계별 로그·SHA256·JSON 결과를 모두 저장소에 남겼습니다.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading" style="color:var(--accent);"><i class="fa-solid fa-table"></i> 정확도 결과</h3>
+          <div class="table-responsive">
+            <table class="compact">
+              <thead><tr><th>모델 · 구성</th><th>FP8 코사인<br><span class="muted-note">BF16 대비</span></th><th>짧은 5개<br><span class="muted-note">토큰 완전 일치</span></th><th>긴 3개<br><span class="muted-note">CPU 1위 일치</span></th></tr></thead>
+              <tbody>
+                <tr><td>Qwen3.6-27B · 1장</td><td>0.9819</td><td>4 / 5</td><td>—</td></tr>
+                <tr><td>Qwen3.5-9B · 1장</td><td>0.9964</td><td>3 / 5</td><td>183 / 186</td></tr>
+                <tr><td>Qwen3.8-27B · 1장</td><td>0.9957</td><td>4 / 5</td><td>186 / 189</td></tr>
+                <tr><td>Qwen3.8-27B · TP2</td><td>0.9957</td><td><span class="badge-highlight">5 / 5</span></td><td>미측정</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted-note">Qwen3.5-9B · Qwen3.8-27B의 불일치는 모두 NPU 토큰이 CPU 2~3위이고 1위와 로짓 차 0.75 이하인 근접 위치에서 생겼습니다. 비전 모델은 박스 오차 0.13~1.17 px, 마스크 IoU 0.991~0.998입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: TROUBLESHOOTING -->
+    <section class="section" id="troubleshooting">
+      <div class="section-header">
+        <span class="section-tag">Trial &amp; Error</span>
+        <h2 class="section-title"><i class="fa-solid fa-wrench"></i> 시행착오와 배운 점</h2>
+        <p class="section-desc">각 항목 이름은 "무엇을 잘못 판단했는가 — 그래서 무엇을 배웠는가" 형태로 붙였습니다.</p>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 2rem;">
+
+        <div class="card trial-card" style="border-top-color: var(--danger);">
+          <div class="trial-tag" style="color: var(--danger);"><i class="fa-solid fa-comment-dots"></i> 시행착오 1</div>
+          <h4 class="trial-title">자연스러운 출력을 정상 동작으로 봤다 — 시그니처가 같아도 의미는 달랐다</h4>
+          <div class="trial-body">
+            <p><strong>[상황]</strong> Qwen3.5-9B 빌드가 통과하고 생성 문장도 자연스러워 포팅이 끝났다고 생각했습니다. 커널(2026.4)과 런타임(2026.5)도 에러 없이 맞물렸습니다.</p>
+            <p style="color: var(--warning);"><strong>[관찰]</strong> CPU와 대조하자 5개 모두 틀렸고, 런타임의 오른쪽 패딩과 커널의 청크 끝 스냅샷 가정이 어긋나 conv 상태가 0이 되고 있었습니다.</p>
+            <div class="callout trial-fix" style="border-left-color: var(--success);">
+              <strong style="color: var(--success);"><i class="fa-solid fa-check"></i> 바꾼 방법:</strong>
+              모든 모델에 CPU 대조와 teacher-forcing 검사를 파이프라인 단계로 넣고, 원인은 CPU에서 재현해 확정한 뒤 고쳤습니다.
+              <br><span class="muted-note">배운 점: 버전 경계는 시그니처가 아니라 출력 정확도로 검증한다.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card trial-card" style="border-top-color: var(--warning);">
+          <div class="trial-tag" style="color: var(--warning);"><i class="fa-solid fa-gauge"></i> 시행착오 2</div>
+          <h4 class="trial-title">PE를 더 묶으면 빨라진다고 봤다 — 병목은 연산이 아니라 입력 DMA였다</h4>
+          <div class="trial-body">
+            <p><strong>[상황]</strong> YOLO26n 단일 스트림 지연을 줄이려고 PE 2개를 묶어(fusion) 컴파일했습니다.</p>
+            <p style="color: var(--danger);"><strong>[관찰]</strong> 지연이 86.73 ms로 오히려 수십 배 늘었습니다. 계산량은 그대로인데 3채널 입력 전송이 정렬되지 않아 DMA가 병목이 됐습니다.</p>
+            <div class="callout trial-fix" style="border-left-color: var(--accent);">
+              <strong style="color: var(--accent);"><i class="fa-solid fa-check"></i> 바꾼 방법:</strong>
+              입력과 첫 Conv 가중치에 0 채널을 붙여 4채널로 맞춰, 출력은 그대로 두고 2.29 ms로 줄였습니다.
+              <br><span class="muted-note">배운 점: 느려지면 연산보다 먼저 데이터 형상·정렬과 전송 경로를 의심한다.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card trial-card" style="border-top-color: var(--primary);">
+          <div class="trial-tag" style="color: var(--primary-light);"><i class="fa-solid fa-microchip"></i> 시행착오 3</div>
+          <h4 class="trial-title">컴파일·실행되면 멀티칩이 동작한다고 봤다 — NaN은 에러 없이 나왔다</h4>
+          <div class="trial-body">
+            <p><strong>[상황]</strong> 칩 수, RoPE, 스냅샷 문제를 고치자 TP2 빌드와 실행이 모두 성공했습니다.</p>
+            <p style="color: var(--warning);"><strong>[관찰]</strong> 출력이 <code>!!!!</code>뿐이었고, logprob을 찍어 보니 첫 토큰부터 logits가 모두 NaN이었습니다. 어느 패치 탓인지 알 수 없었습니다.</p>
+            <div class="callout trial-fix" style="border-left-color: var(--primary);">
+              <strong style="color: var(--primary-light);"><i class="fa-solid fa-check"></i> 바꾼 방법:</strong>
+              의심 패치를 하나씩 뺀 진단용 FXB로 공식 토큰 분할 커널을 원인으로 격리하고, 1장처럼 broadcast 커널만 쓰게 했습니다.
+              <br><span class="muted-note">배운 점: 빌드가 길수록 추측 대신 한 번에 하나만 바꾸는 소거법이 결국 빠르다.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="accordion-item open">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span><i class="fa-solid fa-memory"></i> 메모리 한도는 호스트가 아니라 컨테이너 cgroup 기준</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="accordion-content">
+          <p><code>free</code>에 보이는 1 TB가 아니라 <code>/sys/fs/cgroup/memory.max</code>(80~200 GiB)가 실제 한도였습니다. 대형 그래프와 FXB 컴파일은 순차 실행하고, 한도를 넘는 연산(Seg의 Proto, 512토큰 프리필)은 분리하거나 제한했습니다.</p>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span><i class="fa-solid fa-users"></i> 공유 카드에서 측정하기</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="accordion-content">
+          <p>다른 사람이 같은 카드에 서버를 띄우면 NPU 단계가 <code>EBUSY</code>로 실패합니다. 측정 전 <code>furiosa-smi ps</code>로 확인하고, 다른 사람의 프로세스는 건드리지 않고 카드가 빌 때까지 기다리는 <code>--bench-only</code> 모드를 만들었습니다. 다시 잰 값은 1% 이내로 같았습니다. 또 <code>devices</code>를 지정하지 않으면 보이는 카드마다 복제본이 올라가 1장 측정이 아니게 되는 점도 바로잡았습니다.</p>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span><i class="fa-solid fa-flag-checkered"></i> 한계와 다음 단계</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="accordion-content">
+          <ul class="plain-list">
+            <li>TP2 정확도는 짧은 프롬프트 5개로만 확인했고, 1,000토큰 이상은 아직 재지 않았습니다.</li>
+            <li>토큰 분할 커널이 2칩에서 NaN을 내는 근본 원인(커널·컴파일러·런타임 중 어디인지)은 우회만 하고 찾지 않았습니다.</li>
+            <li>GDN 디코드 커널은 배치 1로만 빌드했습니다. 동시 요청에서 처리량이 늘어나는 이유는 분석하지 않았습니다.</li>
+            <li>같은 모델·정밀도의 GPU 수치와 직접 비교하지 않았습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: REPRODUCE -->
+    <section class="section" id="deployment">
+      <div class="section-header">
+        <span class="section-tag">Reproduce</span>
+        <h2 class="section-title"><i class="fa-solid fa-terminal"></i> 재현 방법</h2>
+        <p class="section-desc">모델 폴더마다 <code>run.sh</code>가 전체 단계를 실행하고, 결과 문서(RESULTS.md)와 단계별 로그를 만듭니다.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-heading" style="color:var(--primary-light);"><i class="fa-solid fa-box"></i> 환경 준비와 실행</h3>
+          <div class="code-wrapper" style="margin:0;">
+            <div class="code-header">
+              <span>qwen35_9b_fp8/ — conda 환경 porting (Python 3.12)</span>
+              <button class="btn-copy" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> 복사</button>
+            </div>
+            <pre><code>pip install "furiosa-llm==2026.5.0b3" "furiosa-tcc==2026.5.0b3" \
+            "furiosa-kernels==2026.4.0" cbor2
+
+./run.sh              # 다운로드 → FP8 → CPU 검증 → FXB 빌드
+                      # → NPU 평가 → 벤치마크 → RESULTS.md
+./run.sh --force      # FXB가 있어도 다시 빌드
+GDN_CONV_FIX=0 ./npu/build_fxb.sh   # 수정 전 커널로 빌드
+
+# qwen38_27b_fp8/: 터미널을 닫아도 계속 실행
+./start_bg.sh &amp;&amp; tail -f bench_logs/master.log</code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading" style="color:var(--accent);"><i class="fa-solid fa-folder-tree"></i> 저장소 구성</h3>
+          <div class="table-responsive">
+            <table class="compact">
+              <thead><tr><th>폴더</th><th>내용</th></tr></thead>
+              <tbody>
+                <tr><td><code>qwen35_9b_fp8/</code></td><td>Qwen3.5-9B 양자화, conv 수정, <code>cpu_state_probe.py</code></td></tr>
+                <tr><td><code>qwen38_27b_fp8/</code></td><td>Qwen3.8-27B 1장 · DP2 · TP2, 진단 빌드 로그</td></tr>
+                <tr><td><code>qwen36_fp8/</code></td><td>Qwen3.6-27B BF16 → FP8, 4칩 → 1칩 커널 변환</td></tr>
+                <tr><td><code>yolo26/</code></td><td>YOLO26 / Pose / Seg, D-FINE, <code>pad4</code></td></tr>
+                <tr><td><code>yoloe26/</code></td><td>YOLOE-26 open-vocabulary</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted-note">FXB와 컴파일 캐시는 용량 때문에 git에서 제외하고, 체크포인트 SHA256만 <code>_fxb &amp; compile/sha256.json</code>으로 남겼습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p style="font-weight:600; color:var(--text); margin-bottom:0.5rem;">
+        FuriosaAI RNGD NPU 모델 포팅 포트폴리오
+      </p>
+      <p style="color:var(--text-muted); font-size:0.85rem;">
+        furiosa-llm · furiosa-tcc · PyTorch · FP8 양자화 · Tensor Parallel · YOLO26 · Qwen3.5 / 3.6 / 3.8
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    // Theme Toggle
+    const themeBtn = document.getElementById('theme-btn');
+    const root = document.documentElement;
+    let isDark = true;
+
+    themeBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      if (isDark) {
+        root.removeAttribute('data-theme');
+        themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+      } else {
+        root.setAttribute('data-theme', 'light');
+        themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+      }
+      updateChartColors();
+    });
+
+    // Scroll Progress
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+      document.getElementById('progress-bar').style.width = scrolled + '%';
+    });
+
+    // Tab Switcher
+    function switchTab(e, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    // Accordion Toggle
+    function toggleAccordion(header) {
+      header.parentElement.classList.toggle('open');
+    }
+
+    // Code Copy
+    function copyCode(btn) {
+      const pre = btn.closest('.code-wrapper').querySelector('pre code');
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> 완료';
+        setTimeout(() => {
+          btn.innerHTML = '<i class="fa-regular fa-copy"></i> 복사';
+        }, 2000);
+      });
+    }
+
+    // Charts (RESULTS.md 실측 값)
+    const charts = [];
+
+    function chartColors() {
+      return {
+        text: isDark ? '#94a3b8' : '#64748b',
+        grid: isDark ? '#334155' : '#e2e8f0'
+      };
+    }
+
+    function baseScales(c, yTitle, xTitle) {
+      return {
+        x: { grid: { color: c.grid }, ticks: { color: c.text }, title: { display: !!xTitle, text: xTitle || '', color: c.text } },
+        y: { grid: { color: c.grid }, ticks: { color: c.text }, title: { display: !!yTitle, text: yTitle || '', color: c.text } }
+      };
+    }
+
+    function initCharts() {
+      if (typeof Chart === 'undefined') return;
+      const c = chartColors();
+      const legend = { labels: { color: c.text, font: { family: 'Pretendard' } } };
+
+      // Qwen3.8-27B 동시 요청 처리량 (throughput_bench.py)
+      charts.push(new Chart(document.getElementById('throughputChart'), {
+        type: 'bar',
+        data: {
+          labels: ['동시 1', '동시 2', '동시 4', '동시 8'],
+          datasets: [
+            { label: '1장', data: [34.7, 41.8, 76.3, 131.6], backgroundColor: 'rgba(148, 163, 184, 0.6)', borderColor: '#94a3b8', borderWidth: 1 },
+            { label: '2장 DP2', data: [34.8, 70.0, 84.1, 154.1], backgroundColor: 'rgba(99, 102, 241, 0.55)', borderColor: '#6366f1', borderWidth: 1 },
+            { label: '2장 TP2', data: [55.3, 54.8, 97.4, 161.0], backgroundColor: 'rgba(16, 185, 129, 0.65)', borderColor: '#10b981', borderWidth: 1 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y + ' tok/s' } } },
+          scales: baseScales(c, 'tok/s')
+        }
+      }));
+
+      // 프리필 지연 (prefill_bench.py, 중앙값 ms)
+      const tokens = [119, 249, 379, 499, 999, 1499, 1899];
+      const line = (label, data, color) => ({
+        label, data: tokens.map((t, i) => ({ x: t, y: data[i] })),
+        borderColor: color, backgroundColor: color, borderWidth: 2.5, pointRadius: 3.5, tension: 0.15
+      });
+      charts.push(new Chart(document.getElementById('prefillChart'), {
+        type: 'line',
+        data: {
+          datasets: [
+            line('Qwen3.8-27B · 1장', [63.2, 83.6, 142.6, 163.2, 320.8, 477.4, 614.9], '#94a3b8'),
+            line('Qwen3.8-27B · TP2', [44.9, 69.3, 110.1, 135.1, 265.8, 395.4, 502.5], '#10b981'),
+            line('Qwen3.5-9B · 1장', [22.2, 32.7, 49.3, 59.4, 112.4, 166.0, 209.1], '#8b5cf6')
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y + ' ms (' + ctx.parsed.x + '토큰)' } } },
+          scales: Object.assign(baseScales(c, 'ms', '프롬프트 토큰'), {
+            x: { type: 'linear', min: 0, max: 2000, grid: { color: c.grid }, ticks: { color: c.text }, title: { display: true, text: '프롬프트 토큰', color: c.text } }
+          })
+        }
+      }));
+
+      // 비전 모델 8코어 FPS (full, 후처리 포함)
+      charts.push(new Chart(document.getElementById('visionChart'), {
+        type: 'bar',
+        data: {
+          labels: ['YOLO26n-Pose', 'YOLO26n 검출', 'YOLOE-26n 검출', 'YOLO11n-Pose', 'YOLO26n-seg', 'D-FINE nano', 'CPU 12스레드'],
+          datasets: [{
+            label: 'FPS',
+            data: [822.9, 810.2, 601.0, 542.8, 261.2, 110.1, 21.3],
+            backgroundColor: ['#10b981', '#10b981', '#6366f1', '#6366f1', '#8b5cf6', '#8b5cf6', '#64748b']
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.x + ' FPS' } } },
+          scales: baseScales(c, null, 'FPS')
+        }
+      }));
+    }
+
+    function updateChartColors() {
+      const c = chartColors();
+      charts.forEach(chart => {
+        if (chart.options.plugins.legend.labels) chart.options.plugins.legend.labels.color = c.text;
+        ['x', 'y'].forEach(ax => {
+          const s = chart.options.scales[ax];
+          s.grid.color = c.grid;
+          s.ticks.color = c.text;
+          if (s.title) s.title.color = c.text;
+        });
+        chart.update();
+      });
+    }
+
+    // DOM Ready
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+    });
+  </script>
+</body>
+</html>

@@ -6,6 +6,7 @@
 !/qwen38_27b_fp8/
 !/yolo26/
 !/yoloe26/
+!/NPU_모델_포팅_포트폴리오/
 __pycache__/
 *.pyc
 *.edf
