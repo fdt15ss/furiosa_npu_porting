@@ -1,7 +1,7 @@
-"""Qwen3.5-9B on the local GPU (llama.cpp, Q4_K_M), for comparison with one RNGD card (FP8).
+"""Qwen3.5-9B on the local GPU (llama.cpp GGUF), for comparison with one RNGD card (FP8).
 
-The FP8 checkpoint is 11.9 GB and does not fit an 8 GB GPU, so this uses the 4-bit GGUF that
-`ollama pull qwen3.5:9b` downloads, run by the llama-server that ships with Ollama. The prompt lengths,
+Uses the GGUF that `ollama pull qwen3.5:<tag>` downloads, run by the llama-server that ships with Ollama:
+9b is 4-bit (Q4_K_M, fits 8 GB), 9b-q8_0 is 8-bit (needs 12 GB). The prompt lengths,
 repetitions and formulas are those of npu/prefill_bench.py and npu/decode_bench.py: batch 1, no prefix
 cache, ignore_eos, decode tok/s = (new - 1) / (total - ttft), ttft timed separately with one new token.
 The NPU numbers are read from bench_logs/.
@@ -9,9 +9,11 @@ The NPU numbers are read from bench_logs/.
 usage (conda env yolo26-local):
   python -u bench_gpu.py           # benchmark, about 5 minutes
   python -u bench_gpu.py --smoke   # one short run of everything, writes no results
+  python -u bench_gpu.py --tag 9b-q8_0 --cpu-min-fps 0 --out RESULTS_LOCAL_GPU_Q8.md   # 8-bit
 
-Uses the CPU throttling guard of yolo26/bench_trt.py (--cpu-min-fps 0 turns it off).
-Results: bench_logs_local/<host>/<stamp>-llm.json and RESULTS_LOCAL_GPU.md.
+Uses the CPU throttling guard of yolo26/bench_trt.py. --cpu-min-fps 0 turns it off; then only the
+standard library is needed.
+Results: bench_logs_local/<host>/<stamp>-llm.json and the --out file.
 """
 from __future__ import annotations
 
@@ -22,8 +24,10 @@ import http.client
 import json
 import os
 import pathlib
+import platform
 import random
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -32,8 +36,6 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT / "npu"), str(ROOT.parent / "yolo26")]
 
-import bench_local as bl  # noqa: E402
-import bench_trt as bt  # noqa: E402
 from eval_prompts import MAX_TOKENS, PROMPTS  # noqa: E402
 
 OLLAMA_LIB = pathlib.Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Ollama/lib/ollama"
@@ -44,8 +46,11 @@ CTX = 2560
 WORDS = "river stone light paper green window quiet number market train garden yellow north metal cloud bridge".split()
 
 
-def find_gguf() -> pathlib.Path:
-    manifest = json.loads((OLLAMA_MODELS / "manifests/registry.ollama.ai/library/qwen3.5/9b").read_text())
+QUANTS = {"9b": "Q4_K_M", "9b-q8_0": "Q8_0"}
+
+
+def find_gguf(tag: str) -> pathlib.Path:
+    manifest = json.loads((OLLAMA_MODELS / "manifests/registry.ollama.ai/library/qwen3.5" / tag).read_text())
     digest = next(x["digest"] for x in manifest["layers"] if x["mediaType"].endswith("image.model"))
     return OLLAMA_MODELS / "blobs" / digest.replace(":", "-")
 
@@ -53,6 +58,18 @@ def find_gguf() -> pathlib.Path:
 def gpu_used_mib() -> int:
     cmd = ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"]
     return int(subprocess.check_output(cmd, text=True).split()[0])
+
+
+def gpu_name() -> str:
+    return subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True).splitlines()[0].strip()
+
+
+class NoGuard:
+    """Used with --cpu-min-fps 0: runs once, without the CPU check (and without torch)."""
+
+    def run(self, label: str, fn):
+        result, steady = fn()
+        return result, {"steady": round(steady, 2)}
 
 
 class Server:
@@ -176,16 +193,25 @@ def render(info: dict, res: dict, path: pathlib.Path) -> None:
     npu_d = json.loads((ROOT / "bench_logs/decode_bench.json").read_text())
     guards = [r["guard"] for v in res["ubatch"].values() for part in ("prefill", "decode") for r in v[part].values()]
     subs = list(res["ubatch"])
+    if info["quant"] == "Q8_0":
+        precision = ("**둘 다 8비트이지만 형식은 다릅니다.** NPU는 FP8(11.9 GB), GPU는 정수 기반 Q8_0"
+                     f"({info['gguf_bytes'] / 1e9:.1f} GB)입니다. 가중치 크기가 비슷해 4비트 비교보다 조건이 가깝습니다.")
+    else:
+        precision = (f"**정밀도가 다릅니다.** NPU는 FP8(11.9 GB), GPU는 4비트({info['quant']})입니다. FP8 모델은 8 GB GPU에 들어가지 않습니다. "
+                     "디코드는 토큰마다 가중치를 모두 읽으므로 4비트인 GPU가 더 유리한 조건입니다.")
+    if info["cpu_guard"]:
+        check = (f"측정마다 앞뒤로 CPU 속도를 확인하고 느려졌거나 흔들리면 다시 측정합니다. 전체 {len(guards)}개 중 재측정 {sum(g.get('attempts', 1) > 1 for g in guards)}개, "
+                 f"끝까지 기준 미달 {sum(not g.get('ok', True) for g in guards)}개(⚠ 표시, 신뢰하지 말 것).")
+    else:
+        check = f"CPU 속도 확인은 쓰지 않았습니다. 전체 {len(guards)}개 항목의 반복 측정 최저/최고 비율은 가장 나쁜 항목이 {min(g['steady'] for g in guards):.2f}입니다(1에 가까울수록 안정)."
     lines = [
         "# Qwen3.5-9B 로컬 GPU 측정 (RNGD 비교용)", "",
         f"측정일: {info['date']}. GPU `{info['gpu']}`, llama.cpp (`{info['llama']}`, Ollama에 포함된 `llama-server`), "
-        f"모델 `qwen3.5:9b` GGUF Q4_K_M, 전체 {info['layers']}개 층 GPU, GPU 메모리 {info['gpu_mib']} MiB.", "",
-        "**정밀도가 다릅니다.** NPU는 FP8(11.9 GB), GPU는 4비트(Q4_K_M)입니다. FP8 모델은 8 GB GPU에 들어가지 않습니다. "
-        "디코드는 토큰마다 가중치를 모두 읽으므로 4비트인 GPU가 더 유리한 조건입니다.", "",
+        f"모델 `{info['model']}` GGUF {info['quant']}, 전체 {info['layers']}개 층 GPU, GPU 메모리 {info['gpu_mib']} MiB.", "",
+        precision, "",
         "프롬프트 길이·반복·계산식은 `npu/prefill_bench.py`, `npu/decode_bench.py`와 같습니다(배치 1, 캐시 미사용, `ignore_eos`). "
         "GPU 시간에는 localhost HTTP 왕복이 포함됩니다. NPU 수치는 [RESULTS.md](RESULTS.md)의 2026-11-29 측정값입니다.", "",
-        f"측정마다 앞뒤로 CPU 속도를 확인하고 느려졌거나 흔들리면 다시 측정합니다. 전체 {len(guards)}개 중 재측정 {sum(g.get('attempts', 1) > 1 for g in guards)}개, "
-        f"끝까지 기준 미달 {sum(not g.get('ok', True) for g in guards)}개(⚠ 표시, 신뢰하지 말 것).", "",
+        check, "",
         "## 디코드 처리량", "",
         "| 프롬프트 토큰 | ubatch | GPU TTFT (ms) | GPU 디코드 tok/s | GPU 전체 tok/s | NPU 디코드 tok/s | NPU/GPU 디코드 | NPU/GPU 전체 |", "|---|---|---|---|---|---|---|---|"]
     for n in res["ubatch"][subs[0]]["decode"]:
@@ -204,14 +230,16 @@ def render(info: dict, res: dict, path: pathlib.Path) -> None:
     for name, a in res["answers"].items():
         text = a["gpu"][:80].replace("\n", " ").replace("|", "\\|")
         lines.append(f"| `{name}` | {a['prompt_tokens']} | {a['same_prefix']} / {a['npu_tokens']} | {text} |")
-    lines += ["", "재실행: `python -u bench_gpu.py`", ""]
+    lines += ["", f"재실행: `python -u bench_gpu.py{info['args']}`", ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--server", type=pathlib.Path, default=OLLAMA_LIB / "llama-server.exe")
-    ap.add_argument("--gguf", type=pathlib.Path, help="default: qwen3.5:9b from the Ollama model folder")
+    ap.add_argument("--gguf", type=pathlib.Path, help="default: qwen3.5:<tag> from the Ollama model folder")
+    ap.add_argument("--tag", choices=QUANTS, default="9b", help="9b is 4-bit, 9b-q8_0 is 8-bit")
+    ap.add_argument("--out", default="RESULTS_LOCAL_GPU.md", help="result file in this folder; overwritten")
     ap.add_argument("--port", type=int, default=8099)
     ap.add_argument("--ubatch", default="512,2048", help="llama.cpp physical batch sizes to try (prefill speed)")
     ap.add_argument("--cpu-min-fps", type=float, default=20.0)
@@ -220,14 +248,23 @@ def main() -> None:
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     lengths, dec_lengths, new, reps_p, reps_d = (PREFILL, DECODE, 256, 5, 3) if not args.smoke else (PREFILL[:1], DECODE[:1], 16, 1, 1)
-    gguf = args.gguf or find_gguf()
+    gguf = args.gguf or find_gguf(args.tag)
 
-    info = {k: v for k, v in bl.system_info().items() if k in ("host", "os", "cpu", "gpu")}
+    info = {"host": socket.gethostname(), "os": platform.platform(), "cpu": platform.processor(), "gpu": gpu_name()}
     info["date"] = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     version = subprocess.run([str(args.server), "--version"], capture_output=True, text=True)
     info["llama"] = next(x for x in (version.stdout + version.stderr).splitlines() if x.startswith("version")).removeprefix("version: ")
     info["gguf"] = gguf.name
-    guard = bt.Guard(bt.cpu_probe() if args.cpu_min_fps > 0 else None, args.cpu_min_fps, args.max_wait)
+    info["model"], info["quant"] = f"qwen3.5:{args.tag}", QUANTS[args.tag]
+    info["gguf_bytes"] = gguf.stat().st_size
+    info["args"] = "".join(f" {a}" for a in sys.argv[1:])
+    info["cpu_guard"] = args.cpu_min_fps > 0
+    if info["cpu_guard"]:
+        import bench_trt as bt  # needs torch, opencv and ultralytics
+
+        guard = bt.Guard(bt.cpu_probe(), args.cpu_min_fps, args.max_wait)
+    else:
+        guard = NoGuard()
 
     res = {"ubatch": {}}
     for u in args.ubatch.split(","):
@@ -255,8 +292,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     file = out / f"{dt.datetime.now():%Y%m%d-%H%M%S}-llm.json"
     file.write_text(json.dumps({"info": info, **res}, indent=1, ensure_ascii=False), encoding="utf-8")
-    render(info, res, ROOT / "RESULTS_LOCAL_GPU.md")
-    print(f"wrote {file} and RESULTS_LOCAL_GPU.md", flush=True)
+    render(info, res, ROOT / args.out)
+    print(f"wrote {file} and {args.out}", flush=True)
 
 
 if __name__ == "__main__":
