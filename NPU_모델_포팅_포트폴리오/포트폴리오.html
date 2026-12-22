@@ -1189,7 +1189,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-num">91<small>tok/s</small></div>
-          <div class="stat-label">Qwen3.5-9B FP8, 카드 1장 디코드 (배치 1). 노트북 RTX 4060(4비트) 대비 2.0×</div>
+          <div class="stat-label">Qwen3.5-9B FP8, 카드 1장 디코드 (배치 1). RTX 3060 12GB(8비트) 대비 2.5×</div>
         </div>
         <div class="stat-card">
           <div class="stat-num">1.6<small>×</small></div>
@@ -1504,7 +1504,7 @@
       <div class="section-header">
         <span class="section-tag">Benchmark</span>
         <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> 성능 측정 결과</h2>
-        <p class="section-desc">측정일 2026-11-26 ~ 2026-11-30. 프리필은 프리픽스 캐시 미사용 중앙값, 디코드는 배치 1, 처리량은 프롬프트 128 · 요청당 256토큰 생성 기준입니다. 노트북 GPU 비교는 2026-12-22에 측정했습니다.</p>
+        <p class="section-desc">측정일 2026-11-26 ~ 2026-11-30. 프리필은 프리픽스 캐시 미사용 중앙값, 디코드는 배치 1, 처리량은 프롬프트 128 · 요청당 256토큰 생성 기준입니다. GPU 비교는 2026-12-22 ~ 2026-12-23에 측정했습니다.</p>
       </div>
 
       <div class="grid-2">
@@ -1583,32 +1583,33 @@
       </div>
 
       <div class="card" id="gpu-compare-llm">
-        <h3 class="card-heading" style="color:var(--accent);"><i class="fa-solid fa-scale-unbalanced"></i> LLM: Qwen3.5-9B NPU와 노트북 GPU 비교</h3>
-        <p class="body-text">같은 모델을 RTX 4060 Laptop GPU(llama.cpp)에서도 재 보니, RNGD 카드 1장이 <strong>디코드는 약 2.0배, 프리필은 4.6~5.4배</strong> 빨랐습니다. 단, 정밀도는 NPU가 FP8, GPU가 4비트로 다릅니다.</p>
+        <h3 class="card-heading" style="color:var(--accent);"><i class="fa-solid fa-scale-unbalanced"></i> LLM: Qwen3.5-9B NPU와 GPU 비교</h3>
+        <p class="body-text">같은 모델을 RTX 3060 12GB(llama.cpp)에서 8비트로 재 보니, RNGD 카드 1장이 <strong>디코드는 약 2.5배, 프리필은 4.5~5.5배</strong> 빨랐습니다. 먼저 쟀던 RTX 4060 Laptop의 4비트 결과는 참고값으로 남겼습니다.</p>
         <div class="grid-2">
           <div>
             <div class="chart-box">
-              <canvas id="llmGpuChart" role="img" aria-label="Qwen3.5-9B 프롬프트 길이별 NPU와 노트북 GPU의 프리필 지연 선 그래프"></canvas>
+              <canvas id="llmGpuChart" role="img" aria-label="Qwen3.5-9B 프롬프트 길이별 NPU와 GPU 2종의 프리필 지연 선 그래프"></canvas>
             </div>
             <p class="muted-note">프리필 지연 중앙값. 낮을수록 빠릅니다. GPU는 ubatch 512·2048 중 빠른 값입니다.</p>
           </div>
           <div class="table-responsive">
             <table class="compact">
-              <thead><tr><th>항목</th><th>GPU<br><span class="muted-note">4비트</span></th><th>NPU 1장<br><span class="muted-note">FP8</span></th><th>NPU 배수</th></tr></thead>
+              <thead><tr><th>항목</th><th>RTX 3060<br><span class="muted-note">8비트</span></th><th>NPU 1장<br><span class="muted-note">FP8</span></th><th>NPU 배수</th><th>참고: 4060 Laptop<br><span class="muted-note">4비트 (NPU 배수)</span></th></tr></thead>
               <tbody>
-                <tr><td><strong>디코드 (프롬프트 512토큰)</strong></td><td>44.8 tok/s</td><td>91.5 tok/s</td><td><span class="badge-highlight">2.0×</span></td></tr>
-                <tr><td><strong>프리필 119토큰</strong></td><td>118.7 ms</td><td>22.2 ms</td><td><span class="badge-highlight">5.4×</span></td></tr>
-                <tr><td><strong>프리필 499토큰</strong></td><td>282.2 ms</td><td>59.4 ms</td><td><span class="badge-highlight">4.8×</span></td></tr>
-                <tr><td><strong>프리필 999토큰</strong></td><td>536.8 ms</td><td>112.4 ms</td><td><span class="badge-highlight">4.8×</span></td></tr>
-                <tr><td><strong>프리필 1,899토큰</strong></td><td>968.2 ms</td><td>209.1 ms</td><td><span class="badge-highlight">4.6×</span></td></tr>
+                <tr><td><strong>디코드 (프롬프트 512토큰)</strong></td><td>36.5 tok/s</td><td>91.5 tok/s</td><td><span class="badge-highlight">2.5×</span></td><td>44.8 tok/s (2.0×)</td></tr>
+                <tr><td><strong>프리필 119토큰</strong></td><td>122.4 ms</td><td>22.2 ms</td><td><span class="badge-highlight">5.5×</span></td><td>118.7 ms (5.4×)</td></tr>
+                <tr><td><strong>프리필 499토큰</strong></td><td>287.8 ms</td><td>59.4 ms</td><td><span class="badge-highlight">4.8×</span></td><td>282.2 ms (4.8×)</td></tr>
+                <tr><td><strong>프리필 999토큰</strong></td><td>526.7 ms</td><td>112.4 ms</td><td><span class="badge-highlight">4.7×</span></td><td>536.8 ms (4.8×)</td></tr>
+                <tr><td><strong>프리필 1,899토큰</strong></td><td>939.3 ms</td><td>209.1 ms</td><td><span class="badge-highlight">4.5×</span></td><td>968.2 ms (4.6×)</td></tr>
               </tbody>
             </table>
           </div>
         </div>
         <ul class="label-list">
-          <li><i class="fa-solid fa-circle-info" style="color:var(--primary-light);"></i> <strong>정밀도가 다릅니다.</strong> FP8 모델(11.9 GB)은 8 GB GPU에 들어가지 않아 GPU는 4비트(Q4_K_M)로 쟀습니다. 디코드는 토큰마다 가중치를 모두 읽으므로 4비트인 GPU에 유리한 조건입니다.</li>
+          <li><i class="fa-solid fa-circle-info" style="color:var(--primary-light);"></i> <strong>8비트로 맞췄지만 형식은 다릅니다.</strong> NPU는 FP8(11.9 GB), RTX 3060은 정수 기반 Q8_0(9.5 GB)입니다.</li>
+          <li><i class="fa-solid fa-circle-info" style="color:var(--primary-light);"></i> RTX 4060 Laptop은 메모리가 8 GB라 4비트(Q4_K_M)로 쟀습니다. GPU와 정밀도가 모두 달라, 두 GPU의 차이를 정밀도만의 영향으로 볼 수는 없습니다.</li>
           <li><i class="fa-solid fa-circle-info" style="color:var(--primary-light);"></i> 배치 1 기준입니다. 프롬프트 길이, 반복 횟수, 계산식은 NPU 벤치마크와 같고, 동시 요청 처리량과 전력 효율은 비교하지 않았습니다.</li>
-          <li><i class="fa-solid fa-circle-info" style="color:var(--primary-light);"></i> 27B 모델은 8 GB GPU에 올릴 수 없어 비교에서 뺐습니다.</li>
+          <li><i class="fa-solid fa-circle-info" style="color:var(--primary-light);"></i> 27B 모델은 8비트로 12 GB GPU에 올릴 수 없어 비교에서 뺐습니다.</li>
         </ul>
       </div>
     </section>
@@ -1744,7 +1745,7 @@
             <li>TP2 정확도는 짧은 프롬프트 5개로만 확인했고, 1,000토큰 이상은 아직 재지 않았습니다.</li>
             <li>토큰 분할 커널이 2칩에서 NaN을 내는 근본 원인(커널·컴파일러·런타임 중 어디인지)은 우회만 하고 찾지 않았습니다.</li>
             <li>GDN 디코드 커널은 배치 1로만 빌드했습니다. 동시 요청에서 처리량이 늘어나는 이유는 분석하지 않았습니다.</li>
-            <li>GPU 비교는 노트북 GPU(RTX 4060) 한 종류로만 했습니다. LLM은 Qwen3.5-9B만, 그것도 GPU는 4비트로 비교했고, 27B 모델, 서버용 GPU, 전력 효율은 비교하지 않았습니다.</li>
+            <li>GPU 비교는 소비자용 GPU로만 했습니다. 비전 모델은 노트북 RTX 4060, LLM은 Qwen3.5-9B만 RTX 3060(8비트)과 노트북 RTX 4060(4비트)에서 쟀고, 27B 모델, 서버용 GPU, 전력 효율은 비교하지 않았습니다.</li>
             <li>TensorRT와의 차이가 작아, 다음에는 <code>pad4</code>를 Pose·Seg에도 적용하고 D-FINE Decoder의 CPU 병목을 줄여 볼 계획입니다.</li>
           </ul>
         </div>
@@ -1963,12 +1964,13 @@ GDN_CONV_FIX=0 ./npu/build_fxb.sh   # 수정 전 커널로 빌드
         }
       }));
 
-      // Qwen3.5-9B 프리필: NPU와 노트북 GPU (qwen35_9b_fp8/RESULTS.md, RESULTS_LOCAL_GPU.md)
+      // Qwen3.5-9B 프리필: NPU와 GPU (qwen35_9b_fp8/RESULTS.md, RESULTS_LOCAL_GPU_Q8.md, RESULTS_LOCAL_GPU.md)
       charts.push(new Chart(document.getElementById('llmGpuChart'), {
         type: 'line',
         data: {
           datasets: [
-            line('노트북 GPU · 4비트', [118.7, 177.3, 229.3, 282.2, 536.8, 781.5, 968.2], '#6366f1'),
+            line('RTX 3060 · 8비트', [122.4, 180.4, 234.9, 287.8, 526.7, 754.2, 939.3], '#6366f1'),
+            line('4060 Laptop · 4비트 (참고)', [118.7, 177.3, 229.3, 282.2, 536.8, 781.5, 968.2], '#94a3b8'),
             line('NPU 1장 · FP8', [22.2, 32.7, 49.3, 59.4, 112.4, 166.0, 209.1], '#10b981')
           ]
         },
