@@ -1,0 +1,2102 @@
+{
+  "info": {
+    "host": "DESKTOP-han12",
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.11.18",
+    "torch": "2.10.0+cu128",
+    "cpu_threads_default": 10,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "cuda": "12.8",
+    "ultralytics": "8.4.202",
+    "transformers": "5.22.1",
+    "date": "2026-12-22 17:53",
+    "tensorrt": "11.5.0.63",
+    "cpu_min_fps": 20.0,
+    "incomplete": false
+  },
+  "checks": {
+    "yolo26n|fp16": {
+      "min_cos": 0.99998,
+      "det_torch": 5,
+      "det_trt": 5
+    },
+    "yolo26n|fp32": {
+      "min_cos": 1.0,
+      "det_torch": 5,
+      "det_trt": 5
+    },
+    "yolo26n-seg|fp16": {
+      "min_cos": 0.99996,
+      "det_torch": 5,
+      "det_trt": 5
+    },
+    "yolo26n-seg|fp32": {
+      "min_cos": 0.99999,
+      "det_torch": 5,
+      "det_trt": 5
+    },
+    "yolo11n-pose|fp16": {
+      "min_cos": 0.99998,
+      "det_torch": 4,
+      "det_trt": 4
+    },
+    "yolo11n-pose|fp32": {
+      "min_cos": 1.0,
+      "det_torch": 4,
+      "det_trt": 4
+    },
+    "yolo26n-pose|fp16": {
+      "min_cos": 0.99998,
+      "det_torch": 4,
+      "det_trt": 4
+    },
+    "yolo26n-pose|fp32": {
+      "min_cos": 1.0,
+      "det_torch": 4,
+      "det_trt": 4
+    },
+    "dfine-nano|fp16": {
+      "min_cos": 0.99995,
+      "det_torch": 5,
+      "det_trt": 5
+    },
+    "dfine-nano|fp32": {
+      "min_cos": 1.0,
+      "det_torch": 5,
+      "det_trt": 5
+    }
+  },
+  "rows": [
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.9,
+          "cpu_after": 29.1,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 28.8,
+          "cpu_after": 22.8,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 395.4,
+      "raw_p50_ms": 2.35,
+      "raw_gpu": "2430 MHz 56 C 22 W",
+      "full_fps": 264.47,
+      "full_p50_ms": 3.436,
+      "full_gpu": "1605 MHz 58 C 23 W",
+      "gpu": "1605 MHz 58 C 23 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 22.2,
+          "cpu_after": 24.2,
+          "steady": 0.97,
+          "attempts": 2,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.5,
+          "cpu_after": 24.1,
+          "steady": 0.84,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 667.07,
+      "raw_p50_ms": 2.8,
+      "raw_gpu": "2430 MHz 50 C 21 W",
+      "full_fps": 408.56,
+      "full_p50_ms": 4.362,
+      "full_gpu": "2430 MHz 54 C 27 W",
+      "gpu": "2430 MHz 54 C 27 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 23.7,
+          "cpu_after": 24.2,
+          "steady": 0.91,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 22.7,
+          "cpu_after": 25.5,
+          "steady": 0.77,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 941.77,
+      "raw_p50_ms": 3.966,
+      "raw_gpu": "2430 MHz 56 C 22 W",
+      "full_fps": 541.55,
+      "full_p50_ms": 6.765,
+      "full_gpu": "2430 MHz 58 C 26 W",
+      "gpu": "2430 MHz 58 C 26 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.0,
+          "cpu_after": 23.1,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.9,
+          "cpu_after": 23.1,
+          "steady": 0.86,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 1103.93,
+      "raw_p50_ms": 7.054,
+      "raw_gpu": "2430 MHz 59 C 25 W",
+      "full_fps": 607.17,
+      "full_p50_ms": 12.58,
+      "full_gpu": "2430 MHz 61 C 32 W",
+      "gpu": "2430 MHz 61 C 32 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.2,
+          "cpu_after": 22.8,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.1,
+          "cpu_after": 27.3,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 1084.03,
+      "raw_p50_ms": 14.562,
+      "raw_gpu": "2430 MHz 62 C 24 W",
+      "full_fps": 638.74,
+      "full_p50_ms": 24.542,
+      "full_gpu": "2430 MHz 63 C 23 W",
+      "gpu": "2430 MHz 63 C 23 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.1,
+          "cpu_after": 22.4,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.2,
+          "cpu_after": 26.2,
+          "steady": 0.78,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 319.69,
+      "raw_p50_ms": 2.807,
+      "raw_gpu": "2430 MHz 62 C 23 W",
+      "full_fps": 222.85,
+      "full_p50_ms": 3.884,
+      "full_gpu": "2430 MHz 63 C 27 W",
+      "gpu": "2430 MHz 63 C 27 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 28.4,
+          "cpu_after": 24.1,
+          "steady": 0.93,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.3,
+          "cpu_after": 21.7,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 478.7,
+      "raw_p50_ms": 3.926,
+      "raw_gpu": "2430 MHz 63 C 26 W",
+      "full_fps": 342.77,
+      "full_p50_ms": 5.433,
+      "full_gpu": "2415 MHz 64 C 28 W",
+      "gpu": "2415 MHz 64 C 28 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.4,
+          "cpu_after": 25.5,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.4,
+          "cpu_after": 27.0,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 592.02,
+      "raw_p50_ms": 6.7,
+      "raw_gpu": "2415 MHz 65 C 24 W",
+      "full_fps": 425.18,
+      "full_p50_ms": 9.302,
+      "full_gpu": "2415 MHz 66 C 31 W",
+      "gpu": "2415 MHz 66 C 31 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 31.4,
+          "cpu_after": 25.1,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 31.7,
+          "cpu_after": 23.7,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 581.23,
+      "raw_p50_ms": 13.673,
+      "raw_gpu": "2415 MHz 66 C 24 W",
+      "full_fps": 417.05,
+      "full_p50_ms": 18.653,
+      "full_gpu": "2415 MHz 67 C 24 W",
+      "gpu": "2415 MHz 67 C 24 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.8,
+          "cpu_after": 25.7,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.9,
+          "cpu_after": 28.9,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 534.91,
+      "raw_p50_ms": 29.764,
+      "raw_gpu": "2415 MHz 67 C 45 W",
+      "full_fps": 387.62,
+      "full_p50_ms": 40.03,
+      "full_gpu": "2415 MHz 68 C 24 W",
+      "gpu": "2415 MHz 68 C 24 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 29.6,
+          "cpu_after": 21.4,
+          "steady": 0.88,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.6,
+          "cpu_after": 21.9,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 354.86,
+      "raw_per": "354.9~354.9",
+      "raw_gpu": "2415 MHz 65 C 25 W",
+      "full_fps": 240.97,
+      "full_per": "241.0~241.0",
+      "full_gpu": "2325 MHz 62 C 22 W",
+      "gpu": "2325 MHz 62 C 22 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 23.4,
+          "cpu_after": 26.0,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 21.5,
+          "cpu_after": 23.7,
+          "steady": 0.92,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 374.3,
+      "raw_per": "186.9~187.4",
+      "raw_gpu": "2430 MHz 62 C 23 W",
+      "full_fps": 293.42,
+      "full_per": "144.2~149.2",
+      "full_gpu": "2430 MHz 62 C 23 W",
+      "gpu": "2430 MHz 62 C 23 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.1,
+          "cpu_after": 24.7,
+          "steady": 0.91,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.1,
+          "cpu_after": 23.9,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 354.53,
+      "raw_per": "85.7~91.1",
+      "raw_gpu": "2430 MHz 62 C 27 W",
+      "full_fps": 353.92,
+      "full_per": "87.7~89.2",
+      "full_gpu": "2430 MHz 62 C 23 W",
+      "gpu": "2430 MHz 62 C 23 W"
+    },
+    {
+      "model": "yolo26n",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.5,
+          "cpu_after": 21.8,
+          "steady": 0.83,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.9,
+          "cpu_after": 23.6,
+          "steady": 0.86,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 349.59,
+      "raw_per": "42.2~45.0",
+      "raw_gpu": "2430 MHz 63 C 23 W",
+      "full_fps": 335.04,
+      "full_per": "40.1~43.3",
+      "full_gpu": "2430 MHz 64 C 23 W",
+      "gpu": "2430 MHz 64 C 23 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 22.0,
+          "cpu_after": 23.9,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.9,
+          "cpu_after": 21.7,
+          "steady": 0.87,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 286.54,
+      "raw_p50_ms": 2.942,
+      "raw_gpu": "2430 MHz 63 C 23 W",
+      "full_fps": 134.27,
+      "full_p50_ms": 7.011,
+      "full_gpu": "1020 MHz 61 C 16 W",
+      "gpu": "1020 MHz 61 C 16 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 23.3,
+          "cpu_after": 21.8,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 22.6,
+          "cpu_after": 26.6,
+          "steady": 0.83,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 444.56,
+      "raw_p50_ms": 4.015,
+      "raw_gpu": "2430 MHz 62 C 34 W",
+      "full_fps": 165.89,
+      "full_p50_ms": 11.613,
+      "full_gpu": "915 MHz 61 C 15 W",
+      "gpu": "915 MHz 61 C 15 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 32.8,
+          "cpu_after": 26.1,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 29.8,
+          "cpu_after": 27.9,
+          "steady": 0.94,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 593.1,
+      "raw_p50_ms": 6.346,
+      "raw_gpu": "2430 MHz 63 C 24 W",
+      "full_fps": 181.93,
+      "full_p50_ms": 21.42,
+      "full_gpu": "1320 MHz 62 C 17 W",
+      "gpu": "1320 MHz 62 C 17 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.7,
+          "cpu_after": 22.0,
+          "steady": 1.0,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.0,
+          "cpu_after": 27.4,
+          "steady": 0.91,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 681.03,
+      "raw_p50_ms": 11.595,
+      "raw_gpu": "2430 MHz 64 C 36 W",
+      "full_fps": 188.84,
+      "full_p50_ms": 41.668,
+      "full_gpu": "855 MHz 61 C 14 W",
+      "gpu": "855 MHz 61 C 14 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.2,
+          "cpu_after": 26.7,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.1,
+          "cpu_after": 28.8,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 684.33,
+      "raw_p50_ms": 23.018,
+      "raw_gpu": "2430 MHz 64 C 26 W",
+      "full_fps": 208.17,
+      "full_p50_ms": 76.282,
+      "full_gpu": "1035 MHz 62 C 16 W",
+      "gpu": "1035 MHz 62 C 16 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 30.3,
+          "cpu_after": 29.2,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.3,
+          "cpu_after": 26.2,
+          "steady": 0.84,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 216.4,
+      "raw_p50_ms": 4.106,
+      "raw_gpu": "2430 MHz 63 C 24 W",
+      "full_fps": 124.71,
+      "full_p50_ms": 7.518,
+      "full_gpu": "2430 MHz 64 C 28 W",
+      "gpu": "2430 MHz 64 C 28 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 22.9,
+          "cpu_after": 29.1,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.7,
+          "cpu_after": 31.1,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 321.61,
+      "raw_p50_ms": 5.903,
+      "raw_gpu": "2415 MHz 65 C 24 W",
+      "full_fps": 158.24,
+      "full_p50_ms": 12.263,
+      "full_gpu": "2415 MHz 66 C 31 W",
+      "gpu": "2415 MHz 66 C 31 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.2,
+          "cpu_after": 23.9,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.6,
+          "cpu_after": 27.2,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 377.77,
+      "raw_p50_ms": 10.461,
+      "raw_gpu": "2415 MHz 66 C 24 W",
+      "full_fps": 161.93,
+      "full_p50_ms": 24.099,
+      "full_gpu": "2415 MHz 66 C 26 W",
+      "gpu": "2415 MHz 66 C 26 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 29.8,
+          "cpu_after": 26.3,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.2,
+          "cpu_after": 31.1,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 373.88,
+      "raw_p50_ms": 21.264,
+      "raw_gpu": "2415 MHz 66 C 28 W",
+      "full_fps": 171.07,
+      "full_p50_ms": 46.329,
+      "full_gpu": "2415 MHz 67 C 28 W",
+      "gpu": "2415 MHz 67 C 28 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 29.1,
+          "cpu_after": 25.2,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.5,
+          "cpu_after": 24.6,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 346.76,
+      "raw_p50_ms": 45.824,
+      "raw_gpu": "2415 MHz 67 C 37 W",
+      "full_fps": 164.62,
+      "full_p50_ms": 95.838,
+      "full_gpu": "2415 MHz 67 C 24 W",
+      "gpu": "2415 MHz 67 C 24 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 23.1,
+          "cpu_after": 29.2,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.9,
+          "cpu_after": 30.0,
+          "steady": 0.77,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 288.83,
+      "raw_per": "288.8~288.8",
+      "raw_gpu": "2430 MHz 65 C 24 W",
+      "full_fps": 65.93,
+      "full_per": "65.9~65.9",
+      "full_gpu": "465 MHz 60 C 8 W",
+      "gpu": "465 MHz 60 C 8 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 29.4,
+          "cpu_after": 25.7,
+          "steady": 0.91,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 28.7,
+          "cpu_after": 23.9,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 323.06,
+      "raw_per": "161.3~161.8",
+      "raw_gpu": "2430 MHz 62 C 23 W",
+      "full_fps": 117.06,
+      "full_per": "58.3~58.8",
+      "full_gpu": "930 MHz 59 C 13 W",
+      "gpu": "930 MHz 59 C 13 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 27.8,
+          "cpu_after": 27.3,
+          "steady": 0.86,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.0,
+          "cpu_after": 22.5,
+          "steady": 0.8,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 326.51,
+      "raw_per": "80.4~83.3",
+      "raw_gpu": "2430 MHz 62 C 23 W",
+      "full_fps": 201.07,
+      "full_per": "49.3~50.9",
+      "full_gpu": "2430 MHz 63 C 23 W",
+      "gpu": "2430 MHz 63 C 23 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.5,
+          "cpu_after": 25.2,
+          "steady": 0.74,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.1,
+          "cpu_after": 28.8,
+          "steady": 0.82,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 330.26,
+      "raw_per": "40.3~42.1",
+      "raw_gpu": "2430 MHz 64 C 23 W",
+      "full_fps": 249.49,
+      "full_per": "28.0~33.6",
+      "full_gpu": "2430 MHz 64 C 24 W",
+      "gpu": "2430 MHz 64 C 24 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 29.3,
+          "cpu_after": 25.6,
+          "steady": 0.83,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.2,
+          "cpu_after": 24.0,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 361.95,
+      "raw_p50_ms": 2.419,
+      "raw_gpu": "2430 MHz 63 C 24 W",
+      "full_fps": 224.84,
+      "full_p50_ms": 3.984,
+      "full_gpu": "2430 MHz 64 C 25 W",
+      "gpu": "2430 MHz 64 C 25 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.7,
+          "cpu_after": 24.0,
+          "steady": 0.86,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.0,
+          "cpu_after": 23.8,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 587.04,
+      "raw_p50_ms": 3.067,
+      "raw_gpu": "2430 MHz 64 C 24 W",
+      "full_fps": 337.57,
+      "full_p50_ms": 5.567,
+      "full_gpu": "2430 MHz 65 C 26 W",
+      "gpu": "2430 MHz 65 C 26 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 30.4,
+          "cpu_after": 24.9,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 29.1,
+          "cpu_after": 29.3,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 833.88,
+      "raw_p50_ms": 4.51,
+      "raw_gpu": "2415 MHz 65 C 24 W",
+      "full_fps": 419.39,
+      "full_p50_ms": 8.923,
+      "full_gpu": "2415 MHz 65 C 33 W",
+      "gpu": "2415 MHz 65 C 33 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 28.7,
+          "cpu_after": 26.2,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.9,
+          "cpu_after": 27.0,
+          "steady": 0.94,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 958.88,
+      "raw_p50_ms": 8.209,
+      "raw_gpu": "2415 MHz 66 C 27 W",
+      "full_fps": 465.04,
+      "full_p50_ms": 16.823,
+      "full_gpu": "2415 MHz 66 C 31 W",
+      "gpu": "2415 MHz 66 C 31 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.7,
+          "cpu_after": 23.4,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 29.8,
+          "cpu_after": 31.6,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 954.45,
+      "raw_p50_ms": 16.66,
+      "raw_gpu": "2415 MHz 66 C 33 W",
+      "full_fps": 451.87,
+      "full_p50_ms": 34.518,
+      "full_gpu": "2415 MHz 67 C 24 W",
+      "gpu": "2415 MHz 67 C 24 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 31.4,
+          "cpu_after": 24.2,
+          "steady": 0.94,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.9,
+          "cpu_after": 31.1,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 295.49,
+      "raw_p50_ms": 3.065,
+      "raw_gpu": "2415 MHz 66 C 25 W",
+      "full_fps": 214.73,
+      "full_p50_ms": 4.462,
+      "full_gpu": "2415 MHz 67 C 27 W",
+      "gpu": "2415 MHz 67 C 27 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 28.5,
+          "cpu_after": 28.9,
+          "steady": 0.86,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 30.5,
+          "cpu_after": 24.8,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 442.08,
+      "raw_p50_ms": 4.325,
+      "raw_gpu": "2415 MHz 67 C 24 W",
+      "full_fps": 288.51,
+      "full_p50_ms": 6.674,
+      "full_gpu": "2415 MHz 67 C 29 W",
+      "gpu": "2415 MHz 67 C 29 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 28.3,
+          "cpu_after": 23.9,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.9,
+          "cpu_after": 29.1,
+          "steady": 0.92,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 499.17,
+      "raw_p50_ms": 7.959,
+      "raw_gpu": "2415 MHz 67 C 30 W",
+      "full_fps": 318.75,
+      "full_p50_ms": 12.073,
+      "full_gpu": "2415 MHz 68 C 30 W",
+      "gpu": "2415 MHz 68 C 30 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.3,
+          "cpu_after": 23.7,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 22.9,
+          "cpu_after": 26.3,
+          "steady": 0.94,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 486.27,
+      "raw_p50_ms": 16.351,
+      "raw_gpu": "2415 MHz 67 C 24 W",
+      "full_fps": 313.64,
+      "full_p50_ms": 24.972,
+      "full_gpu": "2415 MHz 68 C 24 W",
+      "gpu": "2415 MHz 68 C 24 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 29.2,
+          "cpu_after": 26.6,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.1,
+          "cpu_after": 28.1,
+          "steady": 0.91,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 462.45,
+      "raw_p50_ms": 34.421,
+      "raw_gpu": "2415 MHz 68 C 29 W",
+      "full_fps": 304.41,
+      "full_p50_ms": 51.529,
+      "full_gpu": "2415 MHz 68 C 24 W",
+      "gpu": "2415 MHz 68 C 24 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.3,
+          "cpu_after": 24.8,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 28.7,
+          "cpu_after": 27.6,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 386.62,
+      "raw_per": "386.6~386.6",
+      "raw_gpu": "2415 MHz 66 C 24 W",
+      "full_fps": 203.9,
+      "full_per": "203.9~203.9",
+      "full_gpu": "1185 MHz 62 C 17 W",
+      "gpu": "1185 MHz 62 C 17 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 28.8,
+          "cpu_after": 33.0,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 30.7,
+          "cpu_after": 23.8,
+          "steady": 0.94,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 392.9,
+      "raw_per": "195.0~197.9",
+      "raw_gpu": "2415 MHz 63 C 23 W",
+      "full_fps": 279.92,
+      "full_per": "138.7~141.3",
+      "full_gpu": "2430 MHz 63 C 24 W",
+      "gpu": "2430 MHz 63 C 24 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 31.1,
+          "cpu_after": 25.4,
+          "steady": 0.93,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.0,
+          "cpu_after": 25.8,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 384.29,
+      "raw_per": "95.2~97.1",
+      "raw_gpu": "2415 MHz 63 C 25 W",
+      "full_fps": 364.97,
+      "full_per": "89.6~93.3",
+      "full_gpu": "2415 MHz 64 C 23 W",
+      "gpu": "2415 MHz 64 C 23 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 23.5,
+          "cpu_after": 25.0,
+          "steady": 0.82,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.0,
+          "cpu_after": 23.9,
+          "steady": 0.71,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 395.91,
+      "raw_per": "49.1~50.0",
+      "raw_gpu": "2415 MHz 65 C 24 W",
+      "full_fps": 367.84,
+      "full_per": "45.0~46.8",
+      "full_gpu": "2415 MHz 65 C 24 W",
+      "gpu": "2415 MHz 65 C 24 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.7,
+          "cpu_after": 24.3,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.1,
+          "cpu_after": 27.7,
+          "steady": 0.84,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 360.27,
+      "raw_p50_ms": 2.356,
+      "raw_gpu": "2415 MHz 64 C 24 W",
+      "full_fps": 267.35,
+      "full_p50_ms": 3.457,
+      "full_gpu": "2415 MHz 65 C 25 W",
+      "gpu": "2415 MHz 65 C 25 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.7,
+          "cpu_after": 27.5,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 29.6,
+          "cpu_after": 24.8,
+          "steady": 0.8,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 599.88,
+      "raw_p50_ms": 2.915,
+      "raw_gpu": "2415 MHz 64 C 24 W",
+      "full_fps": 380.97,
+      "full_p50_ms": 4.453,
+      "full_gpu": "2415 MHz 65 C 27 W",
+      "gpu": "2415 MHz 65 C 27 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.5,
+          "cpu_after": 27.5,
+          "steady": 0.94,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.8,
+          "cpu_after": 24.2,
+          "steady": 0.87,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 890.78,
+      "raw_p50_ms": 4.165,
+      "raw_gpu": "2415 MHz 66 C 24 W",
+      "full_fps": 561.15,
+      "full_p50_ms": 6.531,
+      "full_gpu": "2415 MHz 67 C 28 W",
+      "gpu": "2415 MHz 67 C 28 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.4,
+          "cpu_after": 28.1,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.5,
+          "cpu_after": 28.8,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 1051.2,
+      "raw_p50_ms": 7.476,
+      "raw_gpu": "2415 MHz 66 C 24 W",
+      "full_fps": 663.76,
+      "full_p50_ms": 11.89,
+      "full_gpu": "2415 MHz 68 C 26 W",
+      "gpu": "2415 MHz 68 C 26 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.2,
+          "cpu_after": 23.5,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.7,
+          "cpu_after": 25.0,
+          "steady": 0.94,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 1027.2,
+      "raw_p50_ms": 15.483,
+      "raw_gpu": "2415 MHz 67 C 30 W",
+      "full_fps": 657.74,
+      "full_p50_ms": 24.005,
+      "full_gpu": "2415 MHz 68 C 32 W",
+      "gpu": "2415 MHz 68 C 32 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 22.9,
+          "cpu_after": 29.7,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.7,
+          "cpu_after": 28.4,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 277.79,
+      "raw_p50_ms": 3.159,
+      "raw_gpu": "2415 MHz 67 C 24 W",
+      "full_fps": 222.54,
+      "full_p50_ms": 4.179,
+      "full_gpu": "2415 MHz 68 C 35 W",
+      "gpu": "2415 MHz 68 C 35 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 23.6,
+          "cpu_after": 26.5,
+          "steady": 0.91,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.9,
+          "cpu_after": 28.7,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 413.47,
+      "raw_p50_ms": 4.649,
+      "raw_gpu": "2415 MHz 67 C 36 W",
+      "full_fps": 323.56,
+      "full_p50_ms": 5.849,
+      "full_gpu": "2415 MHz 68 C 35 W",
+      "gpu": "2415 MHz 68 C 35 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 28.8,
+          "cpu_after": 26.8,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.9,
+          "cpu_after": 26.1,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 484.15,
+      "raw_p50_ms": 8.168,
+      "raw_gpu": "2415 MHz 67 C 24 W",
+      "full_fps": 377.84,
+      "full_p50_ms": 10.336,
+      "full_gpu": "2415 MHz 69 C 34 W",
+      "gpu": "2415 MHz 69 C 34 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.8,
+          "cpu_after": 24.1,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.1,
+          "cpu_after": 22.5,
+          "steady": 0.92,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 492.19,
+      "raw_p50_ms": 16.202,
+      "raw_gpu": "2280 MHz 67 C 35 W",
+      "full_fps": 376.74,
+      "full_p50_ms": 20.628,
+      "full_gpu": "2415 MHz 69 C 24 W",
+      "gpu": "2415 MHz 69 C 24 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.2,
+          "cpu_after": 24.9,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.0,
+          "cpu_after": 26.5,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 460.48,
+      "raw_p50_ms": 34.757,
+      "raw_gpu": "2415 MHz 68 C 39 W",
+      "full_fps": 365.51,
+      "full_p50_ms": 43.223,
+      "full_gpu": "2415 MHz 69 C 25 W",
+      "gpu": "2415 MHz 69 C 25 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 29.8,
+          "cpu_after": 22.1,
+          "steady": 0.92,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.9,
+          "cpu_after": 27.0,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 361.09,
+      "raw_per": "361.1~361.1",
+      "raw_gpu": "2415 MHz 66 C 24 W",
+      "full_fps": 223.01,
+      "full_per": "223.0~223.0",
+      "full_gpu": "1275 MHz 63 C 15 W",
+      "gpu": "1275 MHz 63 C 15 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 23.6,
+          "cpu_after": 22.7,
+          "steady": 0.92,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.6,
+          "cpu_after": 24.6,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 344.34,
+      "raw_per": "171.9~172.5",
+      "raw_gpu": "2430 MHz 64 C 24 W",
+      "full_fps": 298.03,
+      "full_per": "148.0~150.0",
+      "full_gpu": "2430 MHz 63 C 24 W",
+      "gpu": "2430 MHz 63 C 24 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 28.9,
+          "cpu_after": 26.7,
+          "steady": 0.92,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.0,
+          "cpu_after": 23.9,
+          "steady": 0.9,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 329.75,
+      "raw_per": "79.8~84.3",
+      "raw_gpu": "2430 MHz 63 C 23 W",
+      "full_fps": 337.93,
+      "full_per": "83.2~85.0",
+      "full_gpu": "2430 MHz 63 C 23 W",
+      "gpu": "2430 MHz 63 C 23 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.6,
+          "cpu_after": 25.1,
+          "steady": 0.93,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.8,
+          "cpu_after": 22.6,
+          "steady": 0.75,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 292.92,
+      "raw_per": "34.1~37.9",
+      "raw_gpu": "2430 MHz 64 C 24 W",
+      "full_fps": 319.73,
+      "full_per": "38.6~41.5",
+      "full_gpu": "2430 MHz 65 C 24 W",
+      "gpu": "2430 MHz 65 C 24 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 27.8,
+          "cpu_after": 24.7,
+          "steady": 0.91,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.3,
+          "cpu_after": 26.6,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 308.69,
+      "raw_p50_ms": 2.864,
+      "raw_gpu": "2430 MHz 64 C 27 W",
+      "full_fps": 305.31,
+      "full_p50_ms": 3.029,
+      "full_gpu": "2430 MHz 65 C 26 W",
+      "gpu": "2430 MHz 65 C 26 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.1,
+          "cpu_after": 23.4,
+          "steady": 0.91,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 22.8,
+          "cpu_after": 26.9,
+          "steady": 0.92,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 501.84,
+      "raw_p50_ms": 3.762,
+      "raw_gpu": "2430 MHz 65 C 24 W",
+      "full_fps": 496.53,
+      "full_p50_ms": 3.796,
+      "full_gpu": "2415 MHz 66 C 34 W",
+      "gpu": "2415 MHz 66 C 34 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.5,
+          "cpu_after": 23.9,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.0,
+          "cpu_after": 26.3,
+          "steady": 0.92,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 797.5,
+      "raw_p50_ms": 4.875,
+      "raw_gpu": "2415 MHz 66 C 24 W",
+      "full_fps": 690.1,
+      "full_p50_ms": 5.635,
+      "full_gpu": "2415 MHz 68 C 31 W",
+      "gpu": "2415 MHz 68 C 31 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.1,
+          "cpu_after": 23.8,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 24.5,
+          "cpu_after": 28.5,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 917.37,
+      "raw_p50_ms": 8.621,
+      "raw_gpu": "2415 MHz 67 C 24 W",
+      "full_fps": 795.88,
+      "full_p50_ms": 9.855,
+      "full_gpu": "2415 MHz 68 C 24 W",
+      "gpu": "2415 MHz 68 C 24 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 22.9,
+          "cpu_after": 22.5,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.3,
+          "cpu_after": 22.7,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 866.78,
+      "raw_p50_ms": 18.422,
+      "raw_gpu": "2415 MHz 68 C 24 W",
+      "full_fps": 765.71,
+      "full_p50_ms": 20.476,
+      "full_gpu": "2415 MHz 69 C 24 W",
+      "gpu": "2415 MHz 69 C 24 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 23.1,
+          "cpu_after": 24.6,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 25.7,
+          "cpu_after": 26.9,
+          "steady": 0.94,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 234.52,
+      "raw_p50_ms": 4.006,
+      "raw_gpu": "2415 MHz 67 C 25 W",
+      "full_fps": 229.49,
+      "full_p50_ms": 4.266,
+      "full_gpu": "2415 MHz 69 C 28 W",
+      "gpu": "2415 MHz 69 C 28 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 26.8,
+          "cpu_after": 21.8,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.6,
+          "cpu_after": 26.6,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 340.17,
+      "raw_p50_ms": 5.769,
+      "raw_gpu": "2415 MHz 68 C 37 W",
+      "full_fps": 317.92,
+      "full_p50_ms": 6.236,
+      "full_gpu": "2415 MHz 69 C 39 W",
+      "gpu": "2415 MHz 69 C 39 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.9,
+          "cpu_after": 23.8,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.6,
+          "cpu_after": 25.9,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 377.77,
+      "raw_p50_ms": 10.462,
+      "raw_gpu": "2415 MHz 68 C 35 W",
+      "full_fps": 356.36,
+      "full_p50_ms": 11.088,
+      "full_gpu": "2415 MHz 69 C 25 W",
+      "gpu": "2415 MHz 69 C 25 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.4,
+          "cpu_after": 27.2,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 27.6,
+          "cpu_after": 24.3,
+          "steady": 0.93,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 395.95,
+      "raw_p50_ms": 20.248,
+      "raw_gpu": "2415 MHz 68 C 32 W",
+      "full_fps": 371.87,
+      "full_p50_ms": 21.256,
+      "full_gpu": "2415 MHz 69 C 24 W",
+      "gpu": "2415 MHz 69 C 24 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp32",
+      "kind": "batch",
+      "n": 16,
+      "guard": {
+        "raw": {
+          "cpu_before": 25.0,
+          "cpu_after": 23.7,
+          "steady": 0.98,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 26.1,
+          "cpu_after": 22.3,
+          "steady": 0.99,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 374.45,
+      "raw_p50_ms": 42.725,
+      "raw_gpu": "2415 MHz 68 C 31 W",
+      "full_fps": 354.23,
+      "full_p50_ms": 45.067,
+      "full_gpu": "2325 MHz 69 C 23 W",
+      "gpu": "2325 MHz 69 C 23 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 1,
+      "guard": {
+        "raw": {
+          "cpu_before": 27.6,
+          "cpu_after": 28.6,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 29.2,
+          "cpu_after": 25.7,
+          "steady": 0.95,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 299.72,
+      "raw_per": "299.7~299.7",
+      "raw_gpu": "2415 MHz 65 C 24 W",
+      "full_fps": 285.29,
+      "full_per": "285.3~285.3",
+      "full_gpu": "585 MHz 62 C 9 W",
+      "gpu": "585 MHz 62 C 9 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 2,
+      "guard": {
+        "raw": {
+          "cpu_before": 24.3,
+          "cpu_after": 25.6,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 21.3,
+          "cpu_after": 24.8,
+          "steady": 0.93,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 246.46,
+      "raw_per": "122.8~123.6",
+      "raw_gpu": "2430 MHz 62 C 23 W",
+      "full_fps": 240.09,
+      "full_per": "119.6~120.4",
+      "full_gpu": "2430 MHz 61 C 23 W",
+      "gpu": "2430 MHz 61 C 23 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 4,
+      "guard": {
+        "raw": {
+          "cpu_before": 22.9,
+          "cpu_after": 23.6,
+          "steady": 0.97,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.4,
+          "cpu_after": 25.7,
+          "steady": 0.96,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 243.99,
+      "raw_per": "60.8~61.1",
+      "raw_gpu": "2430 MHz 61 C 23 W",
+      "full_fps": 241.23,
+      "full_per": "60.0~60.6",
+      "full_gpu": "2430 MHz 61 C 23 W",
+      "gpu": "2430 MHz 61 C 23 W"
+    },
+    {
+      "model": "dfine-nano",
+      "precision": "fp16",
+      "kind": "streams",
+      "n": 8,
+      "guard": {
+        "raw": {
+          "cpu_before": 28.7,
+          "cpu_after": 25.0,
+          "steady": 0.89,
+          "attempts": 1,
+          "ok": true
+        },
+        "full": {
+          "cpu_before": 23.2,
+          "cpu_after": 23.7,
+          "steady": 0.81,
+          "attempts": 1,
+          "ok": true
+        }
+      },
+      "raw_fps": 237.9,
+      "raw_per": "29.4~30.0",
+      "raw_gpu": "2430 MHz 63 C 23 W",
+      "full_fps": 229.08,
+      "full_per": "27.8~29.0",
+      "full_gpu": "2415 MHz 64 C 23 W",
+      "gpu": "2415 MHz 64 C 23 W"
+    }
+  ]
+}

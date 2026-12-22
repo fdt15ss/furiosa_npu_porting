@@ -1,8 +1,8 @@
 # 로컬 GPU TensorRT 측정 (RNGD 비교용)
 
-> **주의: FPS 표는 재측정 필요.** 측정 중 노트북이 간헐적으로 스로틀링됨(측정 후에도 CPU 성능 30~53%). 정확도 표는 유효. FPS는 실제보다 낮게 나온 값이라 하한으로만 볼 것. 특히 full(CPU 후처리 포함)은 비교에 쓰지 말 것.
+측정일: 2026-12-22 17:53. GPU `NVIDIA GeForce RTX 4060 Laptop GPU`, TensorRT 11.5.0.63, torch 2.10.0+cu128 (CUDA 12.8). 엔진 입력 배치 1~16 (최적화 기준 8), 입출력은 fp32 텐서. `fp32` 엔진은 TensorRT 기본값이라 TF32 연산을 쓸 수 있음.
 
-측정일: 2026-12-22 16:51. GPU `NVIDIA GeForce RTX 4060 Laptop GPU`, TensorRT 11.5.0.63, torch 2.10.0+cu128 (CUDA 12.8). 엔진 입력 배치 1~16 (최적화 기준 8), 입출력은 fp32 텐서. `fp32` 엔진은 TensorRT 기본값이라 TF32 연산을 쓸 수 있음.
+측정마다 앞뒤로 CPU 속도(YOLO26n CPU 추론, 기준 20 FPS 이상)를 확인하고, 느려졌거나 측정 중 속도가 흔들리면 회복을 기다려 그 항목만 다시 측정함. 전체 140회 중 재측정 1회, 끝까지 기준 미달 0회(⚠ 표시, 신뢰하지 말 것).
 
 NPU와 같은 원시 출력 그래프(ultralytics end2end 아님), 후처리는 `bench_local.py`와 같은 CPU 코드. FPS는 초당 이미지 수, `batch=N`은 한 프로세스가 N장씩, `streams=N`은 배치 1·CPU 1스레드 프로세스 N개.
 
@@ -25,75 +25,75 @@ NPU와 같은 원시 출력 그래프(ultralytics end2end 아님), 후처리는 
 
 | 모델 | 정밀도 | 구성 | raw FPS | full FPS | 비고 | GPU 상태 |
 |---|---|---|---|---|---|---|
-| yolo26n | fp16 | batch=1 | 216.1 | 82.6 | 2.73 / 12.24 ms per batch | 720 MHz 57 C 9 W |
-| yolo26n | fp16 | batch=2 | 221.1 | 124.8 | 8.46 / 16.25 ms per batch | 1140 MHz 57 C 15 W |
-| yolo26n | fp16 | batch=4 | 333.2 | 152.0 | 10.10 / 26.36 ms per batch | 990 MHz 56 C 12 W |
-| yolo26n | fp16 | batch=8 | 590.5 | 193.0 | 11.71 / 41.43 ms per batch | 795 MHz 56 C 14 W |
-| yolo26n | fp16 | batch=16 | 407.6 | 216.7 | 33.05 / 73.94 ms per batch | 870 MHz 56 C 19 W |
-| yolo26n | fp32 | batch=1 | 112.4 | 83.0 | 8.25 / 12.22 ms per batch | 1215 MHz 56 C 18 W |
-| yolo26n | fp32 | batch=2 | 228.5 | 133.4 | 8.24 / 14.44 ms per batch | 1455 MHz 58 C 21 W |
-| yolo26n | fp32 | batch=4 | 391.6 | 175.9 | 9.13 / 21.89 ms per batch | 2040 MHz 61 C 32 W |
-| yolo26n | fp32 | batch=8 | 455.1 | 199.9 | 16.55 / 40.17 ms per batch | 1800 MHz 62 C 32 W |
-| yolo26n | fp32 | batch=16 | 428.6 | 195.9 | 36.69 / 83.02 ms per batch | 2430 MHz 67 C 47 W |
-| yolo26n | fp16 | streams=1 | 109.7 | 36.1 | 프로세스당 109.7~109.7 / 36.1~36.1 | 480 MHz 54 C 6 W |
-| yolo26n | fp16 | streams=2 | 244.7 | 124.1 | 프로세스당 122.2~122.5 / 62.0~62.1 | 2430 MHz 56 C 22 W |
-| yolo26n | fp16 | streams=4 | 359.6 | 258.8 | 프로세스당 88.9~91.3 / 64.5~64.9 | 2430 MHz 60 C 35 W |
-| yolo26n | fp16 | streams=8 | 379.2 | 84.1 | 프로세스당 47.3~47.6 / 10.2~10.7 | 600 MHz 57 C 10 W |
-| yolo26n-seg | fp16 | batch=1 | 41.9 | 9.8 | 20.53 / 89.55 ms per batch | 210 MHz 54 C 4 W |
-| yolo26n-seg | fp16 | batch=2 | 145.5 | 40.1 | 12.72 / 48.40 ms per batch | 450 MHz 53 C 7 W |
-| yolo26n-seg | fp16 | batch=4 | 263.6 | 42.3 | 13.58 / 93.75 ms per batch | 495 MHz 53 C 7 W |
-| yolo26n-seg | fp16 | batch=8 | 303.0 | 46.4 | 22.41 / 175.61 ms per batch | 555 MHz 53 C 7 W |
-| yolo26n-seg | fp16 | batch=16 | 369.1 | 52.3 | 40.59 / 302.57 ms per batch | 450 MHz 53 C 12 W |
-| yolo26n-seg | fp32 | batch=1 | 92.0 | 35.8 | 10.46 / 27.92 ms per batch | 855 MHz 54 C 8 W |
-| yolo26n-seg | fp32 | batch=2 | 148.2 | 40.6 | 12.58 / 49.45 ms per batch | 765 MHz 54 C 8 W |
-| yolo26n-seg | fp32 | batch=4 | 216.7 | 38.8 | 16.51 / 103.83 ms per batch | 420 MHz 54 C 12 W |
-| yolo26n-seg | fp32 | batch=8 | 164.2 | 45.6 | 43.46 / 175.67 ms per batch | 525 MHz 54 C 13 W |
-| yolo26n-seg | fp32 | batch=16 | 238.3 | 49.6 | 64.21 / 326.38 ms per batch | 900 MHz 56 C 17 W |
-| yolo26n-seg | fp16 | streams=1 | 84.1 | 10.6 | 프로세스당 84.1~84.1 / 10.6~10.6 | 210 MHz 51 C 3 W |
-| yolo26n-seg | fp16 | streams=2 | 214.2 | 33.1 | 프로세스당 107.0~107.3 / 16.6~16.6 | 420 MHz 52 C 5 W |
-| yolo26n-seg | fp16 | streams=4 | 306.1 | 68.0 | 프로세스당 76.1~77.1 / 17.0~17.1 | 600 MHz 52 C 8 W |
-| yolo26n-seg | fp16 | streams=8 | 284.2 | 64.4 | 프로세스당 35.3~35.8 / 7.6~8.6 | 240 MHz 52 C 4 W |
-| yolo11n-pose | fp16 | batch=1 | 87.8 | 60.1 | 8.60 / 16.68 ms per batch | 495 MHz 51 C 7 W |
-| yolo11n-pose | fp16 | batch=2 | 204.1 | 90.9 | 8.68 / 21.91 ms per batch | 825 MHz 52 C 12 W |
-| yolo11n-pose | fp16 | batch=4 | 369.2 | 112.2 | 9.89 / 35.11 ms per batch | 735 MHz 53 C 9 W |
-| yolo11n-pose | fp16 | batch=8 | 536.3 | 118.0 | 13.48 / 68.02 ms per batch | 480 MHz 54 C 12 W |
-| yolo11n-pose | fp16 | batch=16 | 490.3 | 131.3 | 27.98 / 122.73 ms per batch | 675 MHz 54 C 13 W |
-| yolo11n-pose | fp32 | batch=1 | 118.6 | 58.0 | 8.16 / 17.00 ms per batch | 915 MHz 54 C 13 W |
-| yolo11n-pose | fp32 | batch=2 | 193.2 | 85.5 | 9.12 / 23.29 ms per batch | 1005 MHz 54 C 13 W |
-| yolo11n-pose | fp32 | batch=4 | 369.2 | 102.4 | 9.70 / 39.41 ms per batch | 960 MHz 55 C 15 W |
-| yolo11n-pose | fp32 | batch=8 | 301.6 | 111.9 | 22.82 / 72.30 ms per batch | 960 MHz 56 C 20 W |
-| yolo11n-pose | fp32 | batch=16 | 354.6 | 128.1 | 41.86 / 123.89 ms per batch | 1470 MHz 58 C 25 W |
-| yolo11n-pose | fp16 | streams=1 | 98.8 | 38.6 | 프로세스당 98.8~98.8 / 38.6~38.6 | 285 MHz 52 C 3 W |
-| yolo11n-pose | fp16 | streams=2 | 241.1 | 93.0 | 프로세스당 120.2~120.9 / 46.5~46.6 | 885 MHz 53 C 13 W |
-| yolo11n-pose | fp16 | streams=4 | 359.0 | 156.3 | 프로세스당 89.5~90.2 / 38.9~39.2 | 2430 MHz 55 C 22 W |
-| yolo11n-pose | fp16 | streams=8 | 303.8 | 161.6 | 프로세스당 37.6~38.3 / 20.1~20.4 | 450 MHz 53 C 19 W |
-| yolo26n-pose | fp16 | batch=1 | 98.6 | 69.9 | 8.02 / 14.14 ms per batch | 645 MHz 52 C 8 W |
-| yolo26n-pose | fp16 | batch=2 | 169.5 | 117.0 | 8.50 / 17.16 ms per batch | 885 MHz 53 C 12 W |
-| yolo26n-pose | fp16 | batch=4 | 300.8 | 171.7 | 9.51 / 23.28 ms per batch | 885 MHz 53 C 13 W |
-| yolo26n-pose | fp16 | batch=8 | 644.9 | 212.3 | 10.58 / 37.77 ms per batch | 870 MHz 54 C 14 W |
-| yolo26n-pose | fp16 | batch=16 | 630.8 | 222.8 | 20.55 / 72.66 ms per batch | 900 MHz 55 C 19 W |
-| yolo26n-pose | fp32 | batch=1 | 111.3 | 91.2 | 8.71 / 10.12 ms per batch | 1635 MHz 56 C 21 W |
-| yolo26n-pose | fp32 | batch=2 | 249.6 | 140.5 | 7.66 / 13.21 ms per batch | 2055 MHz 59 C 30 W |
-| yolo26n-pose | fp32 | batch=4 | 412.6 | 214.2 | 8.81 / 17.31 ms per batch | 2430 MHz 67 C 48 W |
-| yolo26n-pose | fp32 | batch=8 | 507.8 | 367.7 | 15.28 / 20.41 ms per batch | 2415 MHz 69 C 55 W |
-| yolo26n-pose | fp32 | batch=16 | 404.1 | 217.4 | 38.08 / 72.32 ms per batch | 2265 MHz 66 C 55 W |
-| yolo26n-pose | fp16 | streams=1 | 110.6 | 48.1 | 프로세스당 110.6~110.6 / 48.2~48.2 | 210 MHz 55 C 3 W |
-| yolo26n-pose | fp16 | streams=2 | 248.8 | 288.4 | 프로세스당 123.4~125.5 / 143.4~145.0 | 2430 MHz 62 C 40 W |
-| yolo26n-pose | fp16 | streams=4 | 334.9 | 208.9 | 프로세스당 80.9~85.4 / 52.1~52.3 | 2430 MHz 59 C 24 W |
-| yolo26n-pose | fp16 | streams=8 | 351.6 | 216.8 | 프로세스당 43.6~44.3 / 26.9~27.2 | 480 MHz 55 C 14 W |
-| dfine-nano | fp16 | batch=1 | 101.2 | 113.3 | 7.85 / 8.74 ms per batch | 1260 MHz 55 C 17 W |
-| dfine-nano | fp16 | batch=2 | 234.3 | 218.3 | 7.48 / 9.26 ms per batch | 1755 MHz 57 C 25 W |
-| dfine-nano | fp16 | batch=4 | 501.9 | 348.8 | 7.27 / 11.48 ms per batch | 2250 MHz 60 C 39 W |
-| dfine-nano | fp16 | batch=8 | 787.1 | 489.7 | 9.36 / 16.36 ms per batch | 2415 MHz 66 C 56 W |
-| dfine-nano | fp16 | batch=16 | 845.9 | 510.0 | 17.95 / 31.36 ms per batch | 2415 MHz 64 C 58 W |
-| dfine-nano | fp32 | batch=1 | 130.0 | 121.7 | 7.21 / 8.50 ms per batch | 2415 MHz 64 C 41 W |
-| dfine-nano | fp32 | batch=2 | 286.2 | 228.6 | 6.38 / 8.67 ms per batch | 2415 MHz 68 C 53 W |
-| dfine-nano | fp32 | batch=4 | 372.0 | 278.6 | 10.22 / 14.40 ms per batch | 2415 MHz 71 C 67 W |
-| dfine-nano | fp32 | batch=8 | 404.4 | 287.0 | 19.35 / 27.05 ms per batch | 2415 MHz 72 C 69 W |
-| dfine-nano | fp32 | batch=16 | 385.7 | 284.0 | 41.09 / 56.41 ms per batch | 2415 MHz 72 C 68 W |
-| dfine-nano | fp16 | streams=1 | 295.1 | 292.0 | 프로세스당 295.1~295.1 / 292.0~292.0 | 2430 MHz 59 C 34 W |
-| dfine-nano | fp16 | streams=2 | 246.7 | 243.7 | 프로세스당 123.3~123.3 / 121.6~122.1 | 2430 MHz 60 C 39 W |
-| dfine-nano | fp16 | streams=4 | 246.0 | 244.6 | 프로세스당 61.2~61.7 / 61.1~61.2 | 2430 MHz 61 C 23 W |
-| dfine-nano | fp16 | streams=8 | 242.7 | 223.5 | 프로세스당 30.2~30.5 / 27.1~28.3 | 2415 MHz 64 C 31 W |
+| yolo26n | fp16 | batch=1 | 395.4 | 264.5 | 2.35 / 3.44 ms per batch | 1605 MHz 58 C 23 W |
+| yolo26n | fp16 | batch=2 | 667.1 | 408.6 | 2.80 / 4.36 ms per batch | 2430 MHz 54 C 27 W |
+| yolo26n | fp16 | batch=4 | 941.8 | 541.5 | 3.97 / 6.76 ms per batch | 2430 MHz 58 C 26 W |
+| yolo26n | fp16 | batch=8 | 1103.9 | 607.2 | 7.05 / 12.58 ms per batch | 2430 MHz 61 C 32 W |
+| yolo26n | fp16 | batch=16 | 1084.0 | 638.7 | 14.56 / 24.54 ms per batch | 2430 MHz 63 C 23 W |
+| yolo26n | fp32 | batch=1 | 319.7 | 222.8 | 2.81 / 3.88 ms per batch | 2430 MHz 63 C 27 W |
+| yolo26n | fp32 | batch=2 | 478.7 | 342.8 | 3.93 / 5.43 ms per batch | 2415 MHz 64 C 28 W |
+| yolo26n | fp32 | batch=4 | 592.0 | 425.2 | 6.70 / 9.30 ms per batch | 2415 MHz 66 C 31 W |
+| yolo26n | fp32 | batch=8 | 581.2 | 417.1 | 13.67 / 18.65 ms per batch | 2415 MHz 67 C 24 W |
+| yolo26n | fp32 | batch=16 | 534.9 | 387.6 | 29.76 / 40.03 ms per batch | 2415 MHz 68 C 24 W |
+| yolo26n | fp16 | streams=1 | 354.9 | 241.0 | 프로세스당 354.9~354.9 / 241.0~241.0 | 2325 MHz 62 C 22 W |
+| yolo26n | fp16 | streams=2 | 374.3 | 293.4 | 프로세스당 186.9~187.4 / 144.2~149.2 | 2430 MHz 62 C 23 W |
+| yolo26n | fp16 | streams=4 | 354.5 | 353.9 | 프로세스당 85.7~91.1 / 87.7~89.2 | 2430 MHz 62 C 23 W |
+| yolo26n | fp16 | streams=8 | 349.6 | 335.0 | 프로세스당 42.2~45.0 / 40.1~43.3 | 2430 MHz 64 C 23 W |
+| yolo26n-seg | fp16 | batch=1 | 286.5 | 134.3 | 2.94 / 7.01 ms per batch | 1020 MHz 61 C 16 W |
+| yolo26n-seg | fp16 | batch=2 | 444.6 | 165.9 | 4.01 / 11.61 ms per batch | 915 MHz 61 C 15 W |
+| yolo26n-seg | fp16 | batch=4 | 593.1 | 181.9 | 6.35 / 21.42 ms per batch | 1320 MHz 62 C 17 W |
+| yolo26n-seg | fp16 | batch=8 | 681.0 | 188.8 | 11.60 / 41.67 ms per batch | 855 MHz 61 C 14 W |
+| yolo26n-seg | fp16 | batch=16 | 684.3 | 208.2 | 23.02 / 76.28 ms per batch | 1035 MHz 62 C 16 W |
+| yolo26n-seg | fp32 | batch=1 | 216.4 | 124.7 | 4.11 / 7.52 ms per batch | 2430 MHz 64 C 28 W |
+| yolo26n-seg | fp32 | batch=2 | 321.6 | 158.2 | 5.90 / 12.26 ms per batch | 2415 MHz 66 C 31 W |
+| yolo26n-seg | fp32 | batch=4 | 377.8 | 161.9 | 10.46 / 24.10 ms per batch | 2415 MHz 66 C 26 W |
+| yolo26n-seg | fp32 | batch=8 | 373.9 | 171.1 | 21.26 / 46.33 ms per batch | 2415 MHz 67 C 28 W |
+| yolo26n-seg | fp32 | batch=16 | 346.8 | 164.6 | 45.82 / 95.84 ms per batch | 2415 MHz 67 C 24 W |
+| yolo26n-seg | fp16 | streams=1 | 288.8 | 65.9 | 프로세스당 288.8~288.8 / 65.9~65.9 | 465 MHz 60 C 8 W |
+| yolo26n-seg | fp16 | streams=2 | 323.1 | 117.1 | 프로세스당 161.3~161.8 / 58.3~58.8 | 930 MHz 59 C 13 W |
+| yolo26n-seg | fp16 | streams=4 | 326.5 | 201.1 | 프로세스당 80.4~83.3 / 49.3~50.9 | 2430 MHz 63 C 23 W |
+| yolo26n-seg | fp16 | streams=8 | 330.3 | 249.5 | 프로세스당 40.3~42.1 / 28.0~33.6 | 2430 MHz 64 C 24 W |
+| yolo11n-pose | fp16 | batch=1 | 361.9 | 224.8 | 2.42 / 3.98 ms per batch | 2430 MHz 64 C 25 W |
+| yolo11n-pose | fp16 | batch=2 | 587.0 | 337.6 | 3.07 / 5.57 ms per batch | 2430 MHz 65 C 26 W |
+| yolo11n-pose | fp16 | batch=4 | 833.9 | 419.4 | 4.51 / 8.92 ms per batch | 2415 MHz 65 C 33 W |
+| yolo11n-pose | fp16 | batch=8 | 958.9 | 465.0 | 8.21 / 16.82 ms per batch | 2415 MHz 66 C 31 W |
+| yolo11n-pose | fp16 | batch=16 | 954.5 | 451.9 | 16.66 / 34.52 ms per batch | 2415 MHz 67 C 24 W |
+| yolo11n-pose | fp32 | batch=1 | 295.5 | 214.7 | 3.06 / 4.46 ms per batch | 2415 MHz 67 C 27 W |
+| yolo11n-pose | fp32 | batch=2 | 442.1 | 288.5 | 4.33 / 6.67 ms per batch | 2415 MHz 67 C 29 W |
+| yolo11n-pose | fp32 | batch=4 | 499.2 | 318.8 | 7.96 / 12.07 ms per batch | 2415 MHz 68 C 30 W |
+| yolo11n-pose | fp32 | batch=8 | 486.3 | 313.6 | 16.35 / 24.97 ms per batch | 2415 MHz 68 C 24 W |
+| yolo11n-pose | fp32 | batch=16 | 462.4 | 304.4 | 34.42 / 51.53 ms per batch | 2415 MHz 68 C 24 W |
+| yolo11n-pose | fp16 | streams=1 | 386.6 | 203.9 | 프로세스당 386.6~386.6 / 203.9~203.9 | 1185 MHz 62 C 17 W |
+| yolo11n-pose | fp16 | streams=2 | 392.9 | 279.9 | 프로세스당 195.0~197.9 / 138.7~141.3 | 2430 MHz 63 C 24 W |
+| yolo11n-pose | fp16 | streams=4 | 384.3 | 365.0 | 프로세스당 95.2~97.1 / 89.6~93.3 | 2415 MHz 64 C 23 W |
+| yolo11n-pose | fp16 | streams=8 | 395.9 | 367.8 | 프로세스당 49.1~50.0 / 45.0~46.8 | 2415 MHz 65 C 24 W |
+| yolo26n-pose | fp16 | batch=1 | 360.3 | 267.4 | 2.36 / 3.46 ms per batch | 2415 MHz 65 C 25 W |
+| yolo26n-pose | fp16 | batch=2 | 599.9 | 381.0 | 2.92 / 4.45 ms per batch | 2415 MHz 65 C 27 W |
+| yolo26n-pose | fp16 | batch=4 | 890.8 | 561.1 | 4.17 / 6.53 ms per batch | 2415 MHz 67 C 28 W |
+| yolo26n-pose | fp16 | batch=8 | 1051.2 | 663.8 | 7.48 / 11.89 ms per batch | 2415 MHz 68 C 26 W |
+| yolo26n-pose | fp16 | batch=16 | 1027.2 | 657.7 | 15.48 / 24.00 ms per batch | 2415 MHz 68 C 32 W |
+| yolo26n-pose | fp32 | batch=1 | 277.8 | 222.5 | 3.16 / 4.18 ms per batch | 2415 MHz 68 C 35 W |
+| yolo26n-pose | fp32 | batch=2 | 413.5 | 323.6 | 4.65 / 5.85 ms per batch | 2415 MHz 68 C 35 W |
+| yolo26n-pose | fp32 | batch=4 | 484.1 | 377.8 | 8.17 / 10.34 ms per batch | 2415 MHz 69 C 34 W |
+| yolo26n-pose | fp32 | batch=8 | 492.2 | 376.7 | 16.20 / 20.63 ms per batch | 2415 MHz 69 C 24 W |
+| yolo26n-pose | fp32 | batch=16 | 460.5 | 365.5 | 34.76 / 43.22 ms per batch | 2415 MHz 69 C 25 W |
+| yolo26n-pose | fp16 | streams=1 | 361.1 | 223.0 | 프로세스당 361.1~361.1 / 223.0~223.0 | 1275 MHz 63 C 15 W |
+| yolo26n-pose | fp16 | streams=2 | 344.3 | 298.0 | 프로세스당 171.9~172.5 / 148.0~150.0 | 2430 MHz 63 C 24 W |
+| yolo26n-pose | fp16 | streams=4 | 329.8 | 337.9 | 프로세스당 79.8~84.3 / 83.2~85.0 | 2430 MHz 63 C 23 W |
+| yolo26n-pose | fp16 | streams=8 | 292.9 | 319.7 | 프로세스당 34.1~37.9 / 38.6~41.5 | 2430 MHz 65 C 24 W |
+| dfine-nano | fp16 | batch=1 | 308.7 | 305.3 | 2.86 / 3.03 ms per batch | 2430 MHz 65 C 26 W |
+| dfine-nano | fp16 | batch=2 | 501.8 | 496.5 | 3.76 / 3.80 ms per batch | 2415 MHz 66 C 34 W |
+| dfine-nano | fp16 | batch=4 | 797.5 | 690.1 | 4.88 / 5.63 ms per batch | 2415 MHz 68 C 31 W |
+| dfine-nano | fp16 | batch=8 | 917.4 | 795.9 | 8.62 / 9.86 ms per batch | 2415 MHz 68 C 24 W |
+| dfine-nano | fp16 | batch=16 | 866.8 | 765.7 | 18.42 / 20.48 ms per batch | 2415 MHz 69 C 24 W |
+| dfine-nano | fp32 | batch=1 | 234.5 | 229.5 | 4.01 / 4.27 ms per batch | 2415 MHz 69 C 28 W |
+| dfine-nano | fp32 | batch=2 | 340.2 | 317.9 | 5.77 / 6.24 ms per batch | 2415 MHz 69 C 39 W |
+| dfine-nano | fp32 | batch=4 | 377.8 | 356.4 | 10.46 / 11.09 ms per batch | 2415 MHz 69 C 25 W |
+| dfine-nano | fp32 | batch=8 | 395.9 | 371.9 | 20.25 / 21.26 ms per batch | 2415 MHz 69 C 24 W |
+| dfine-nano | fp32 | batch=16 | 374.4 | 354.2 | 42.73 / 45.07 ms per batch | 2325 MHz 69 C 23 W |
+| dfine-nano | fp16 | streams=1 | 299.7 | 285.3 | 프로세스당 299.7~299.7 / 285.3~285.3 | 585 MHz 62 C 9 W |
+| dfine-nano | fp16 | streams=2 | 246.5 | 240.1 | 프로세스당 122.8~123.6 / 119.6~120.4 | 2430 MHz 61 C 23 W |
+| dfine-nano | fp16 | streams=4 | 244.0 | 241.2 | 프로세스당 60.8~61.1 / 60.0~60.6 | 2430 MHz 61 C 23 W |
+| dfine-nano | fp16 | streams=8 | 237.9 | 229.1 | 프로세스당 29.4~30.0 / 27.8~29.0 | 2415 MHz 64 C 23 W |
 
 재실행: `python -u bench_trt.py`. PyTorch eager는 [RESULTS_LOCAL_GPU.md](RESULTS_LOCAL_GPU.md), NPU는 [RESULTS.md](RESULTS.md).

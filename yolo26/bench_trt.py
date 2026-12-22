@@ -11,6 +11,13 @@ usage:
   python -u bench_trt.py --smoke       # short run of every mode, writes no results
   python -u bench_trt.py --models yolo26n --precisions fp16
 
+CPU throttling guard: a 1 s YOLO26n CPU run (the probe) before and after every raw / full
+measurement. If the probe is below --cpu-min-fps, or the speed swings inside a measurement,
+the script waits until the CPU recovers and repeats only that measurement. If the CPU does
+not recover within --max-wait seconds it stops and keeps what was measured so far.
+The default limit fits an i7-13620H (about 27 FPS normally, 5 when throttled); set it to
+about 75 % of the normal value on another machine, or 0 to turn the guard off.
+
 ONNX and engine files go to trt_engines/ (ignored by git). Engines accept batch 1..16.
 Results: bench_logs_local/<host>/<stamp>-trt.json and RESULTS_LOCAL_TRT.md.
 """
@@ -38,6 +45,8 @@ PRECISIONS = ["fp16", "fp32"]
 BATCHES = [1, 2, 4, 8, 16]
 STREAMS = [1, 2, 4, 8]
 MAX_BATCH = 16
+WINDOWS = 5  # a measurement is split into this many windows to spot throttling inside it
+MIN_STEADY = 0.7  # slowest / fastest window; below this the measurement is repeated
 OPT_BATCH = 8
 
 
@@ -232,6 +241,79 @@ def check(name: str, precision: str) -> dict:
 
 # ---------- benchmark ----------
 
+class CpuNotRecovered(RuntimeError):
+    pass
+
+
+def cpu_probe(seconds: float = 1.0):
+    """Returns a function that measures YOLO26n CPU inference FPS for about `seconds`."""
+    step = bl.runner("yolo26n", torch.device("cpu"), False)
+
+    def probe() -> float:
+        with torch.inference_mode():
+            return bl.measure(step, False, seconds, 3, lambda: None)[0]
+
+    return probe
+
+
+class Guard:
+    """Repeats a measurement that ran while the CPU was throttled."""
+
+    def __init__(self, probe, min_fps: float, max_wait: float = 900, interval: float = 20, attempts: int = 4, sleep=time.sleep):
+        self.probe, self.min_fps, self.max_wait = probe, min_fps, max_wait
+        self.interval, self.attempts, self.sleep = interval, attempts, sleep
+
+    def wait(self) -> float:
+        waited = 0.0
+        while (fps := self.probe()) < self.min_fps:
+            if waited >= self.max_wait:
+                raise CpuNotRecovered(f"CPU probe still {fps:.1f} fps after {waited:.0f} s (need {self.min_fps:.1f})")
+            if waited == 0:
+                print(f"    CPU slow ({fps:.1f} fps), waiting for it to recover", flush=True)
+            self.sleep(self.interval)
+            waited += self.interval
+        if waited:
+            print(f"    CPU back to {fps:.1f} fps after {waited:.0f} s", flush=True)
+        return fps
+
+    def run(self, label: str, fn):
+        """fn() -> (result, steadiness). Returns (result, info)."""
+        if self.min_fps <= 0:
+            return fn()[0], {}
+        for attempt in range(1, self.attempts + 1):
+            before = self.wait()
+            result, steady = fn()
+            after = self.probe()
+            ok = after >= self.min_fps and steady >= MIN_STEADY
+            info = {"cpu_before": round(before, 1), "cpu_after": round(after, 1), "steady": round(steady, 2), "attempts": attempt, "ok": ok}
+            if ok:
+                return result, info
+            print(f"    {label}: attempt {attempt} rejected (CPU {before:.1f} -> {after:.1f} fps, steadiness {steady:.2f})", flush=True)
+        return result, info  # still not clean: kept, but marked in the results
+
+
+def timed_loop(step, full: bool, duration: float, batch: int = 1) -> tuple[float, float, float]:
+    """FPS, p50 latency (ms) and steadiness = slowest / fastest of WINDOWS equal time windows."""
+    lat, ends, start = [], [], time.perf_counter()
+    while (t := time.perf_counter()) - start < duration:
+        step(full)
+        end = time.perf_counter()
+        lat.append(end - t)
+        ends.append(end - start)
+    elapsed = time.perf_counter() - start
+    return len(lat) * batch / elapsed, sorted(lat)[len(lat) // 2] * 1000, steadiness(lat, ends, duration)
+
+
+def steadiness(lat: list[float], ends: list[float], duration: float) -> float:
+    if duration < 5:  # too short to split (smoke runs)
+        return 1.0
+    windows = [[] for _ in range(WINDOWS)]
+    for value, end in zip(lat, ends):
+        windows[min(int(end / duration * WINDOWS), WINDOWS - 1)].append(value)
+    means = [sum(w) / len(w) for w in windows if w]
+    return min(means) / max(means)
+
+
 def stream_worker(name, precision, full, duration, warmup, barrier, results):
     torch.set_num_threads(1)
     _, x, names, post = load_source(name)
@@ -241,11 +323,8 @@ def stream_worker(name, precision, full, duration, warmup, barrier, results):
             step(full)
         torch.cuda.synchronize()
         barrier.wait()
-        count, start = 0, time.perf_counter()
-        while time.perf_counter() - start < duration:
-            step(full)
-            count += 1
-    results.put(count / (time.perf_counter() - start))
+        fps, _, steady = timed_loop(step, full, duration)
+    results.put((fps, steady))
 
 
 def run_streams(name, precision, n, full, duration, warmup):
@@ -254,49 +333,68 @@ def run_streams(name, precision, n, full, duration, warmup):
     procs = [ctx.Process(target=stream_worker, args=(name, precision, full, duration, warmup, barrier, results)) for _ in range(n)]
     for p in procs:
         p.start()
-    per = [results.get(timeout=600) for _ in procs]
+    got = [results.get(timeout=600) for _ in procs]
     for p in procs:
         p.join()
-    return sum(per), min(per), max(per)
+    per = [fps for fps, _ in got]
+    return (sum(per), min(per), max(per)), min(steady for _, steady in got)
 
 
-def bench(models, precisions, batches, streams, duration, warmup) -> list[dict]:
+def bench(models, precisions, batches, streams, duration, warmup, guard: Guard) -> list[dict]:
     rows = []
-    for name in models:
-        _, x, names, post = load_source(name)
-        for precision in precisions:
-            for batch in batches:
-                row = {"model": name, "precision": precision, "kind": "batch", "n": batch}
-                try:
-                    step = make_step(name, precision, batch, names, post, x)
-                    with torch.inference_mode():
-                        for mode in ("raw", "full"):
-                            fps, p50, _ = bl.measure(step, mode == "full", duration, warmup, torch.cuda.synchronize, batch)
-                            row.update({f"{mode}_fps": round(fps, 2), f"{mode}_p50_ms": round(p50, 3)})
-                    row["gpu"] = bl.gpu_state()
-                    print(f"{name:13} {precision} batch={batch:<3} raw {row['raw_fps']:7.1f} fps ({row['raw_p50_ms']:6.2f} ms/batch) | "
-                          f"full {row['full_fps']:7.1f} fps ({row['full_p50_ms']:6.2f} ms/batch) | {row['gpu']}", flush=True)
-                except Exception as e:
-                    row["error"] = f"{type(e).__name__}: {e}"
-                    print(f"{name:13} {precision} batch={batch:<3} FAILED {row['error'][:200]}", flush=True)
-                rows.append(row)
-                step = None
-                torch.cuda.empty_cache()
-        for n in streams:  # parallel processes only for the fastest precision
-            precision = precisions[0]
-            row = {"model": name, "precision": precision, "kind": "streams", "n": n}
-            try:
-                for mode in ("raw", "full"):
-                    total, lo, hi = run_streams(name, precision, n, mode == "full", duration, warmup)
-                    row.update({f"{mode}_fps": round(total, 2), f"{mode}_per": f"{lo:.1f}~{hi:.1f}"})
-                row["gpu"] = bl.gpu_state()
-                print(f"{name:13} {precision} streams={n:<2} raw {row['raw_fps']:7.1f} fps (per {row['raw_per']}) | "
-                      f"full {row['full_fps']:7.1f} fps (per {row['full_per']}) | {row['gpu']}", flush=True)
-            except Exception as e:
-                row["error"] = f"{type(e).__name__}: {e}"
-                print(f"{name:13} {precision} streams={n:<2} FAILED {row['error'][:200]}", flush=True)
-            rows.append(row)
+
+    def one(row: dict, measure_mode) -> None:
+        label = f"{row['model']:13} {row['precision']} {row['kind']}={row['n']:<3}"
+        try:
+            row["guard"] = {}
+            for mode in ("raw", "full"):
+                values, row["guard"][mode] = guard.run(f"{label} {mode}", lambda: measure_mode(mode))
+                row.update({f"{mode}_{k}": v for k, v in values.items()})
+                row[f"{mode}_gpu"] = bl.gpu_state()
+            row["gpu"] = row["full_gpu"]
+            extra = "p50_ms" if row["kind"] == "batch" else "per"
+            print(f"{label} raw {row['raw_fps']:7.1f} fps ({row['raw_' + extra]}) | full {row['full_fps']:7.1f} fps ({row['full_' + extra]}) | "
+                  f"{row['gpu']}{'' if clean(row) else ' | NOT CLEAN'}", flush=True)
+        except CpuNotRecovered:
+            raise
+        except Exception as e:
+            row["error"] = f"{type(e).__name__}: {e}"
+            print(f"{label} FAILED {row['error'][:200]}", flush=True)
+        rows.append(row)
+
+    try:
+        for name in models:
+            _, x, names, post = load_source(name)
+            for precision in precisions:
+                for batch in batches:
+                    step = None
+
+                    def batch_mode(mode):
+                        nonlocal step
+                        with torch.inference_mode():
+                            step = step or make_step(name, precision, batch, names, post, x)
+                            for _ in range(warmup):
+                                step(mode == "full")
+                            torch.cuda.synchronize()
+                            fps, p50, steady = timed_loop(step, mode == "full", duration, batch)
+                        return {"fps": round(fps, 2), "p50_ms": round(p50, 3)}, steady
+
+                    one({"model": name, "precision": precision, "kind": "batch", "n": batch}, batch_mode)
+                    step = None
+                    torch.cuda.empty_cache()
+            for n in streams:  # parallel processes only for the fastest precision
+                def stream_mode(mode):
+                    (total, lo, hi), steady = run_streams(name, precisions[0], n, mode == "full", duration, warmup)
+                    return {"fps": round(total, 2), "per": f"{lo:.1f}~{hi:.1f}"}, steady
+
+                one({"model": name, "precision": precisions[0], "kind": "streams", "n": n}, stream_mode)
+    except CpuNotRecovered as e:
+        print(f"STOPPED: {e}", flush=True)
     return rows
+
+
+def clean(row: dict) -> bool:
+    return all(g.get("ok", True) for g in row.get("guard", {}).values())
 
 
 def render(info: dict, checks: dict, rows: list[dict], path: pathlib.Path) -> None:
@@ -314,6 +412,12 @@ def render(info: dict, checks: dict, rows: list[dict], path: pathlib.Path) -> No
         "| 모델 | 정밀도 | 출력 최소 코사인 | 검출 수 (PyTorch / TensorRT) |",
         "|---|---|---|---|",
     ]
+    guarded = [g for r in rows for g in r.get("guard", {}).values() if g]
+    if guarded:
+        lines[4:4] = [f"측정마다 앞뒤로 CPU 속도(YOLO26n CPU 추론, 기준 {info['cpu_min_fps']:g} FPS 이상)를 확인하고, 느려졌거나 측정 중 속도가 흔들리면 회복을 기다려 그 항목만 다시 측정함. "
+                      f"전체 {len(guarded)}회 중 재측정 {sum(g['attempts'] > 1 for g in guarded)}회, 끝까지 기준 미달 {sum(not g['ok'] for g in guarded)}회(⚠ 표시, 신뢰하지 말 것).", ""]
+    if info.get("incomplete"):
+        lines[2:2] = ["> **주의:** CPU 속도가 회복되지 않아 중간에 멈춘 결과. 표에 없는 구성은 측정하지 못함.", ""]
     for key, c in checks.items():
         name, precision = key.split("|")
         if "error" in c:
@@ -327,7 +431,8 @@ def render(info: dict, checks: dict, rows: list[dict], path: pathlib.Path) -> No
             lines.append(f"| {r['model']} | {r['precision']} | {cfg} | 실패 | | {r['error'][:80]} | |")
             continue
         note = f"{r['raw_p50_ms']:.2f} / {r['full_p50_ms']:.2f} ms per batch" if r["kind"] == "batch" else f"프로세스당 {r['raw_per']} / {r['full_per']}"
-        lines.append(f"| {r['model']} | {r['precision']} | {cfg} | {r['raw_fps']:.1f} | {r['full_fps']:.1f} | {note} | {r['gpu']} |")
+        raw, full = (f"{r[m + '_fps']:.1f}{'' if r.get('guard', {}).get(m, {}).get('ok', True) else ' ⚠'}" for m in ("raw", "full"))
+        lines.append(f"| {r['model']} | {r['precision']} | {cfg} | {raw} | {full} | {note} | {r['gpu']} |")
     lines += ["", "재실행: `python -u bench_trt.py`. PyTorch eager는 [RESULTS_LOCAL_GPU.md](RESULTS_LOCAL_GPU.md), NPU는 [RESULTS.md](RESULTS.md).", ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
@@ -340,6 +445,8 @@ def main() -> None:
     ap.add_argument("--precisions", default=",".join(PRECISIONS))
     ap.add_argument("--duration", type=float, default=10.0)
     ap.add_argument("--warmup", type=int, default=10)
+    ap.add_argument("--cpu-min-fps", type=float, default=20.0, help="CPU probe limit; 0 turns the throttling guard off")
+    ap.add_argument("--max-wait", type=float, default=900, help="seconds to wait for the CPU to recover before stopping")
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
@@ -351,6 +458,7 @@ def main() -> None:
     info = bl.system_info()
     info["date"] = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     info["tensorrt"] = trt.__version__
+    info["cpu_min_fps"] = args.cpu_min_fps
     print(json.dumps(info, ensure_ascii=False), flush=True)
 
     checks, ok_models = {}, []
@@ -370,9 +478,15 @@ def main() -> None:
     if args.check_only:
         return
 
-    rows = bench(ok_models, precisions, batches, streams, args.duration, args.warmup)
+    guard = Guard(cpu_probe() if args.cpu_min_fps > 0 else None, args.cpu_min_fps, args.max_wait)
+    rows = bench(ok_models, precisions, batches, streams, args.duration, args.warmup, guard)
+    expected = len(ok_models) * (len(precisions) * len(batches) + len(streams))
+    info["incomplete"] = len(rows) < expected
     if args.smoke:
-        print("smoke done:", "all ok" if all("error" not in r for r in rows) and len(ok_models) == len(models) else "some failed", flush=True)
+        print("smoke done:", "all ok" if not info["incomplete"] and all("error" not in r for r in rows) and len(ok_models) == len(models) else "some failed", flush=True)
+        return
+    if not rows:
+        print("nothing measured, no files written", flush=True)
         return
     out = ROOT / "bench_logs_local" / info["host"]
     out.mkdir(parents=True, exist_ok=True)
