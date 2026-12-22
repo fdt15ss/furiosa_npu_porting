@@ -85,6 +85,16 @@ cd yolo26
 .venv/bin/python -u run_full_bench.py --render-only
 ```
 
+NPU가 없는 노트북·워크스테이션(Windows/Linux)에서의 CPU·CUDA 기준값 (`furiosa-torch` 불필요):
+
+```bash
+conda create -n yolo26-local python=3.11
+conda run -n yolo26-local pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu128
+conda run -n yolo26-local pip install ultralytics==8.4.202 transformers==5.22.1
+conda run -n yolo26-local python -u bench_local.py --smoke   # 로드·후처리 확인만, 결과 저장 안 함
+conda run -n yolo26-local python -u bench_local.py           # 본 측정 -> RESULTS_LOCAL.md, bench_logs_local/<host>/
+```
+
 개별 테스트:
 
 ```bash

@@ -1,0 +1,237 @@
+{
+  "info": {
+    "host": "DESKTOP-han12",
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.11.18",
+    "torch": "2.10.0+cu128",
+    "cpu_threads_default": 10,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "cuda": "12.8",
+    "ultralytics": "8.4.202",
+    "transformers": "5.22.1",
+    "date": "2026-12-22 10:08"
+  },
+  "rows": [
+    {
+      "model": "yolo26n",
+      "target": "cpu",
+      "threads": 10,
+      "raw_fps": 27.15,
+      "raw_p50_ms": 36.571,
+      "raw_n": 272,
+      "full_fps": 26.36,
+      "full_p50_ms": 37.99,
+      "full_n": 264
+    },
+    {
+      "model": "yolo26n",
+      "target": "cpu-1t",
+      "threads": 1,
+      "raw_fps": 11.39,
+      "raw_p50_ms": 87.715,
+      "raw_n": 114,
+      "full_fps": 11.11,
+      "full_p50_ms": 89.684,
+      "full_n": 112
+    },
+    {
+      "model": "yolo26n",
+      "target": "cuda",
+      "threads": 1,
+      "raw_fps": 128.21,
+      "raw_p50_ms": 7.659,
+      "raw_n": 1283,
+      "full_fps": 96.61,
+      "full_p50_ms": 9.795,
+      "full_n": 967
+    },
+    {
+      "model": "yolo26n",
+      "target": "cuda-fp16",
+      "threads": 1,
+      "raw_fps": 106.94,
+      "raw_p50_ms": 8.635,
+      "raw_n": 1070,
+      "full_fps": 83.73,
+      "full_p50_ms": 10.722,
+      "full_n": 838
+    },
+    {
+      "model": "yolo26n-seg",
+      "target": "cpu",
+      "threads": 10,
+      "raw_fps": 17.29,
+      "raw_p50_ms": 58.619,
+      "raw_n": 173,
+      "full_fps": 18.03,
+      "full_p50_ms": 54.179,
+      "full_n": 181
+    },
+    {
+      "model": "yolo26n-seg",
+      "target": "cpu-1t",
+      "threads": 1,
+      "raw_fps": 7.36,
+      "raw_p50_ms": 135.586,
+      "raw_n": 74,
+      "full_fps": 6.85,
+      "full_p50_ms": 146.07,
+      "full_n": 69
+    },
+    {
+      "model": "yolo26n-seg",
+      "target": "cuda",
+      "threads": 1,
+      "raw_fps": 102.98,
+      "raw_p50_ms": 9.597,
+      "raw_n": 1030,
+      "full_fps": 44.95,
+      "full_p50_ms": 22.08,
+      "full_n": 450
+    },
+    {
+      "model": "yolo26n-seg",
+      "target": "cuda-fp16",
+      "threads": 1,
+      "raw_fps": 93.82,
+      "raw_p50_ms": 10.52,
+      "raw_n": 939,
+      "full_fps": 39.69,
+      "full_p50_ms": 24.683,
+      "full_n": 397
+    },
+    {
+      "model": "yolo11n-pose",
+      "target": "cpu",
+      "threads": 10,
+      "raw_fps": 23.83,
+      "raw_p50_ms": 41.608,
+      "raw_n": 239,
+      "full_fps": 21.04,
+      "full_p50_ms": 47.586,
+      "full_n": 211
+    },
+    {
+      "model": "yolo11n-pose",
+      "target": "cpu-1t",
+      "threads": 1,
+      "raw_fps": 8.75,
+      "raw_p50_ms": 105.911,
+      "raw_n": 88,
+      "full_fps": 9.32,
+      "full_p50_ms": 104.696,
+      "full_n": 94
+    },
+    {
+      "model": "yolo11n-pose",
+      "target": "cuda",
+      "threads": 1,
+      "raw_fps": 117.89,
+      "raw_p50_ms": 7.698,
+      "raw_n": 1179,
+      "full_fps": 78.44,
+      "full_p50_ms": 11.059,
+      "full_n": 785
+    },
+    {
+      "model": "yolo11n-pose",
+      "target": "cuda-fp16",
+      "threads": 1,
+      "raw_fps": 107.18,
+      "raw_p50_ms": 8.556,
+      "raw_n": 1072,
+      "full_fps": 77.03,
+      "full_p50_ms": 11.541,
+      "full_n": 771
+    },
+    {
+      "model": "yolo26n-pose",
+      "target": "cpu",
+      "threads": 10,
+      "raw_fps": 19.46,
+      "raw_p50_ms": 51.509,
+      "raw_n": 195,
+      "full_fps": 18.16,
+      "full_p50_ms": 54.851,
+      "full_n": 182
+    },
+    {
+      "model": "yolo26n-pose",
+      "target": "cpu-1t",
+      "threads": 1,
+      "raw_fps": 6.85,
+      "raw_p50_ms": 130.004,
+      "raw_n": 69,
+      "full_fps": 7.99,
+      "full_p50_ms": 117.979,
+      "full_n": 80
+    },
+    {
+      "model": "yolo26n-pose",
+      "target": "cuda",
+      "threads": 1,
+      "raw_fps": 105.58,
+      "raw_p50_ms": 8.626,
+      "raw_n": 1056,
+      "full_fps": 92.23,
+      "full_p50_ms": 10.594,
+      "full_n": 923
+    },
+    {
+      "model": "yolo26n-pose",
+      "target": "cuda-fp16",
+      "threads": 1,
+      "raw_fps": 94.47,
+      "raw_p50_ms": 9.48,
+      "raw_n": 945,
+      "full_fps": 82.88,
+      "full_p50_ms": 11.213,
+      "full_n": 829
+    },
+    {
+      "model": "dfine-nano",
+      "target": "cpu",
+      "threads": 10,
+      "raw_fps": 11.2,
+      "raw_p50_ms": 88.696,
+      "raw_n": 113,
+      "full_fps": 11.32,
+      "full_p50_ms": 87.501,
+      "full_n": 114
+    },
+    {
+      "model": "dfine-nano",
+      "target": "cpu-1t",
+      "threads": 1,
+      "raw_fps": 5.4,
+      "raw_p50_ms": 185.108,
+      "raw_n": 55,
+      "full_fps": 5.03,
+      "full_p50_ms": 192.792,
+      "full_n": 51
+    },
+    {
+      "model": "dfine-nano",
+      "target": "cuda",
+      "threads": 1,
+      "raw_fps": 32.6,
+      "raw_p50_ms": 22.069,
+      "raw_n": 329,
+      "full_fps": 11.6,
+      "full_p50_ms": 77.054,
+      "full_n": 117
+    },
+    {
+      "model": "dfine-nano",
+      "target": "cuda-fp16",
+      "threads": 1,
+      "raw_fps": 11.53,
+      "raw_p50_ms": 83.875,
+      "raw_n": 116,
+      "full_fps": 11.14,
+      "full_p50_ms": 87.961,
+      "full_n": 112
+    }
+  ]
+}
