@@ -65,6 +65,16 @@ conda 환경 `porting`(Python 3.12) 하나로 양자화, CPU 비교, 빌드, NPU
 | 13-14 | `npu/prefill_bench.py`, `npu/decode_bench.py` | 프리필 지연, 디코드 처리량 |
 | 15-16 | `EVAL_SET=long` | 1,000~1,850토큰 프롬프트 비교 |
 
+### 노트북 GPU와 비교 (선택)
+
+```bash
+ollama pull qwen3.5:9b                                        # 4비트 GGUF, 6.6 GB
+conda run -n yolo26-local python -u bench_gpu.py --smoke      # 동작 확인만, 결과 저장 안 함
+conda run -n yolo26-local python -u bench_gpu.py              # 본 측정 -> RESULTS_LOCAL_GPU.md, bench_logs_local/<host>/
+```
+
+`yolo26-local` 환경은 [yolo26/README.md](../yolo26/README.md)를 따라 만듭니다. FP8 모델(11.9 GB)은 8 GB GPU에 들어가지 않아 GPU는 Q4_K_M으로 잽니다. 결과는 [RESULTS_LOCAL_GPU.md](RESULTS_LOCAL_GPU.md)에 있습니다.
+
 ## 양자화 방식
 
 Qwen은 Qwen3.5-9B의 FP8을 공개하지 않았습니다. 그래서 같은 구조인 공식 `Qwen/Qwen3.6-27B-FP8`의 규칙을 그대로 적용했습니다([qwen35_9b.py](qwen35_9b.py)).
@@ -187,4 +197,5 @@ carried state는 루프 안에서 F32 그대로입니다. 반올림은 청크 �
 - `npu/npu_common.py`: NPU 1장으로 `LLM` 생성 (`max_io_memory_mb`, 디코드 배칭 프로파일링 끔, 호스트 샘플링)
 - `npu/cpu_state_probe.py`: 프리필 직후 SSM/conv 상태를 바꿔 첫 디코드 토큰을 보는 CPU 실험
 - `_fxb & compile/`: FXB, 컴파일 캐시, SHA256 목록 (위 표)
+- `bench_gpu.py`: 노트북 GPU(llama.cpp) 비교 측정
 - `bench_logs/`: 단계별 로그. `*_noconvfix*`는 conv 수정 전, `08_build_fxb_attempt1_gdn_fail.log`은 1차 빌드 로그입니다.

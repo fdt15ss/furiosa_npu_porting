@@ -1,0 +1,548 @@
+{
+ "info": {
+  "host": "DESKTOP-han12",
+  "os": "Windows-10-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "date": "2026-12-22 22:50",
+  "llama": "1.2.0-dev (build 1, commit 3ea58b123)",
+  "gguf": "sha256-dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c",
+  "layers": "34/34",
+  "gpu_mib_before": 0,
+  "gpu_mib": 5347,
+  "load_s": 2.1
+ },
+ "ubatch": {
+  "512": {
+   "prefill": {
+    "120": {
+     "prompt_tokens": 119,
+     "median_ms": 118.6889000236988,
+     "min_ms": 115.15369999688119,
+     "all_ms": [
+      119.60869992617518,
+      121.31519999820739,
+      115.15369999688119,
+      118.6889000236988,
+      117.91859997902066
+     ],
+     "guard": {
+      "cpu_before": 30.4,
+      "cpu_after": 30.0,
+      "steady": 0.97,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "250": {
+     "prompt_tokens": 249,
+     "median_ms": 177.3240000475198,
+     "min_ms": 172.92460007593036,
+     "all_ms": [
+      200.90960001107305,
+      172.92460007593036,
+      174.9349000165239,
+      177.3240000475198,
+      185.8436999609694
+     ],
+     "guard": {
+      "cpu_before": 30.4,
+      "cpu_after": 30.1,
+      "steady": 0.98,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "380": {
+     "prompt_tokens": 379,
+     "median_ms": 232.27929999120533,
+     "min_ms": 226.50490002706647,
+     "all_ms": [
+      236.0319000435993,
+      262.3746000463143,
+      227.6795000070706,
+      226.50490002706647,
+      232.27929999120533
+     ],
+     "guard": {
+      "cpu_before": 30.5,
+      "cpu_after": 30.0,
+      "steady": 0.98,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "500": {
+     "prompt_tokens": 499,
+     "median_ms": 282.2381000733003,
+     "min_ms": 281.37390001211315,
+     "all_ms": [
+      299.83949998859316,
+      294.1718000220135,
+      282.2381000733003,
+      281.37390001211315,
+      281.5935000544414
+     ],
+     "guard": {
+      "cpu_before": 30.3,
+      "cpu_after": 30.3,
+      "steady": 1.0,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "1000": {
+     "prompt_tokens": 999,
+     "median_ms": 554.0443999925628,
+     "min_ms": 546.9076000154018,
+     "all_ms": [
+      546.9076000154018,
+      554.0443999925628,
+      548.5890998970717,
+      631.6512000048533,
+      661.6461999947205
+     ],
+     "guard": {
+      "cpu_before": 30.4,
+      "cpu_after": 29.8,
+      "steady": 0.99,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "1500": {
+     "prompt_tokens": 1499,
+     "median_ms": 801.9464000826702,
+     "min_ms": 786.2772999797016,
+     "all_ms": [
+      899.3907000403851,
+      888.5967000387609,
+      786.2772999797016,
+      801.9464000826702,
+      790.4775999486446
+     ],
+     "guard": {
+      "cpu_before": 30.4,
+      "cpu_after": 30.7,
+      "steady": 0.98,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "1900": {
+     "prompt_tokens": 1899,
+     "median_ms": 968.1732999160886,
+     "min_ms": 961.4095999859273,
+     "all_ms": [
+      961.4095999859273,
+      979.0646000765264,
+      970.8261999767274,
+      968.1732999160886,
+      962.4594999477267
+     ],
+     "guard": {
+      "cpu_before": 30.2,
+      "cpu_after": 30.1,
+      "steady": 0.99,
+      "attempts": 1,
+      "ok": true
+     }
+    }
+   },
+   "decode": {
+    "128": {
+     "prompt_tokens": 128,
+     "new_tokens": 256,
+     "ttft_ms": 137.01730000320822,
+     "total_s": 5.817498000105843,
+     "tokens": 256,
+     "decode_tok_s": 44.89056709503347,
+     "e2e_tok_s": 44.00517198206899,
+     "runs": [
+      {
+       "ttft_ms": 131.35539996437728,
+       "total_s": 5.8123453999869525,
+       "tokens": 256,
+       "decode_tok_s": 44.88654266228011
+      },
+      {
+       "ttft_ms": 137.01730000320822,
+       "total_s": 5.817498000105843,
+       "tokens": 256,
+       "decode_tok_s": 44.89056709503347
+      },
+      {
+       "ttft_ms": 147.25010003894567,
+       "total_s": 5.821904100012034,
+       "tokens": 256,
+       "decode_tok_s": 44.93666045563471
+      }
+     ],
+     "guard": {
+      "cpu_before": 30.4,
+      "cpu_after": 32.0,
+      "steady": 1.0,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "512": {
+     "prompt_tokens": 512,
+     "new_tokens": 256,
+     "ttft_ms": 300.2925000619143,
+     "total_s": 5.989502399927005,
+     "tokens": 256,
+     "decode_tok_s": 44.82168956466993,
+     "e2e_tok_s": 42.741447103038126,
+     "runs": [
+      {
+       "ttft_ms": 298.42769994866103,
+       "total_s": 5.997444199980237,
+       "tokens": 256,
+       "decode_tok_s": 44.74456250452813
+      },
+      {
+       "ttft_ms": 300.2925000619143,
+       "total_s": 5.989502399927005,
+       "tokens": 256,
+       "decode_tok_s": 44.82168956466993
+      },
+      {
+       "ttft_ms": 302.8049999848008,
+       "total_s": 5.983117300085723,
+       "tokens": 256,
+       "decode_tok_s": 44.891897932349494
+      }
+     ],
+     "guard": {
+      "cpu_before": 30.6,
+      "cpu_after": 29.7,
+      "steady": 1.0,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "new_tokens": 256,
+     "ttft_ms": 551.6321000177413,
+     "total_s": 6.260276900022291,
+     "tokens": 256,
+     "decode_tok_s": 44.66909554432197,
+     "e2e_tok_s": 40.89275987122686,
+     "runs": [
+      {
+       "ttft_ms": 541.0805999999866,
+       "total_s": 6.272488399990834,
+       "tokens": 256,
+       "decode_tok_s": 44.491686667350244
+      },
+      {
+       "ttft_ms": 551.6321000177413,
+       "total_s": 6.260276900022291,
+       "tokens": 256,
+       "decode_tok_s": 44.66909554432197
+      },
+      {
+       "ttft_ms": 548.115500016138,
+       "total_s": 6.256251000100747,
+       "tokens": 256,
+       "decode_tok_s": 44.67308107808938
+      }
+     ],
+     "guard": {
+      "cpu_before": 30.8,
+      "cpu_after": 31.0,
+      "steady": 1.0,
+      "attempts": 1,
+      "ok": true
+     }
+    }
+   }
+  },
+  "2048": {
+   "prefill": {
+    "120": {
+     "prompt_tokens": 119,
+     "median_ms": 119.47339994367212,
+     "min_ms": 115.84380001295358,
+     "all_ms": [
+      121.36049999389797,
+      115.84380001295358,
+      160.90050002094358,
+      119.47339994367212,
+      116.69019993860275
+     ],
+     "guard": {
+      "cpu_before": 29.9,
+      "cpu_after": 30.6,
+      "steady": 0.97,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "250": {
+     "prompt_tokens": 249,
+     "median_ms": 178.14570001792163,
+     "min_ms": 173.85520006064326,
+     "all_ms": [
+      186.630200012587,
+      179.17100002523512,
+      175.94809993170202,
+      178.14570001792163,
+      173.85520006064326
+     ],
+     "guard": {
+      "cpu_before": 30.6,
+      "cpu_after": 30.3,
+      "steady": 0.98,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "380": {
+     "prompt_tokens": 379,
+     "median_ms": 229.32959999889135,
+     "min_ms": 221.90919995773584,
+     "all_ms": [
+      241.07929994352162,
+      234.35540008358657,
+      229.32959999889135,
+      221.90919995773584,
+      222.78249997179955
+     ],
+     "guard": {
+      "cpu_before": 30.3,
+      "cpu_after": 29.9,
+      "steady": 0.97,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "500": {
+     "prompt_tokens": 499,
+     "median_ms": 290.60629999730736,
+     "min_ms": 284.3671999871731,
+     "all_ms": [
+      303.23419999331236,
+      289.5352999912575,
+      303.87980001978576,
+      284.3671999871731,
+      290.60629999730736
+     ],
+     "guard": {
+      "cpu_before": 29.9,
+      "cpu_after": 29.4,
+      "steady": 0.98,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "1000": {
+     "prompt_tokens": 999,
+     "median_ms": 536.7703000083566,
+     "min_ms": 528.7002000259236,
+     "all_ms": [
+      530.6666999822482,
+      528.7002000259236,
+      536.7703000083566,
+      552.3667000234127,
+      537.3927999753505
+     ],
+     "guard": {
+      "cpu_before": 30.3,
+      "cpu_after": 29.5,
+      "steady": 0.98,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "1500": {
+     "prompt_tokens": 1499,
+     "median_ms": 781.5463000442833,
+     "min_ms": 773.2147000497207,
+     "all_ms": [
+      789.2629000125453,
+      781.5463000442833,
+      786.2211999017745,
+      773.2147000497207,
+      776.7911000410095
+     ],
+     "guard": {
+      "cpu_before": 30.6,
+      "cpu_after": 27.4,
+      "steady": 0.99,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "1900": {
+     "prompt_tokens": 1899,
+     "median_ms": 981.5712999552488,
+     "min_ms": 972.6008999859914,
+     "all_ms": [
+      978.1605000607669,
+      981.5712999552488,
+      983.5442999610677,
+      985.4460000060499,
+      972.6008999859914
+     ],
+     "guard": {
+      "cpu_before": 27.3,
+      "cpu_after": 30.8,
+      "steady": 0.99,
+      "attempts": 1,
+      "ok": true
+     }
+    }
+   },
+   "decode": {
+    "128": {
+     "prompt_tokens": 128,
+     "new_tokens": 256,
+     "ttft_ms": 121.00539996754378,
+     "total_s": 5.792191100073978,
+     "tokens": 256,
+     "decode_tok_s": 44.96414215376765,
+     "e2e_tok_s": 44.19743678635367,
+     "runs": [
+      {
+       "ttft_ms": 146.92610001657158,
+       "total_s": 5.827079799957573,
+       "tokens": 256,
+       "decode_tok_s": 44.893151395295625
+      },
+      {
+       "ttft_ms": 121.00539996754378,
+       "total_s": 5.792191100073978,
+       "tokens": 256,
+       "decode_tok_s": 44.96414215376765
+      },
+      {
+       "ttft_ms": 144.7387000080198,
+       "total_s": 5.798609899939038,
+       "tokens": 256,
+       "decode_tok_s": 45.10184101878925
+      }
+     ],
+     "guard": {
+      "cpu_before": 29.9,
+      "cpu_after": 30.2,
+      "steady": 1.0,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "512": {
+     "prompt_tokens": 512,
+     "new_tokens": 256,
+     "ttft_ms": 294.6574999950826,
+     "total_s": 5.989090400049463,
+     "tokens": 256,
+     "decode_tok_s": 44.78057858888193,
+     "e2e_tok_s": 42.744387361039955,
+     "runs": [
+      {
+       "ttft_ms": 291.93249996751547,
+       "total_s": 5.989221399999224,
+       "tokens": 256,
+       "decode_tok_s": 44.75813048528762
+      },
+      {
+       "ttft_ms": 294.6574999950826,
+       "total_s": 5.989090400049463,
+       "tokens": 256,
+       "decode_tok_s": 44.78057858888193
+      },
+      {
+       "ttft_ms": 295.9219999611378,
+       "total_s": 5.976948699913919,
+       "tokens": 256,
+       "decode_tok_s": 44.886252691281925
+      }
+     ],
+     "guard": {
+      "cpu_before": 30.1,
+      "cpu_after": 30.1,
+      "steady": 1.0,
+      "attempts": 1,
+      "ok": true
+     }
+    },
+    "1024": {
+     "prompt_tokens": 1024,
+     "new_tokens": 256,
+     "ttft_ms": 539.3448000540957,
+     "total_s": 6.257275899988599,
+     "tokens": 256,
+     "decode_tok_s": 44.59654996593452,
+     "e2e_tok_s": 40.91237210755985,
+     "runs": [
+      {
+       "ttft_ms": 536.7740999208763,
+       "total_s": 6.259443500079215,
+       "tokens": 256,
+       "decode_tok_s": 44.55962456837791
+      },
+      {
+       "ttft_ms": 539.3448000540957,
+       "total_s": 6.257275899988599,
+       "tokens": 256,
+       "decode_tok_s": 44.59654996593452
+      },
+      {
+       "ttft_ms": 546.3693001074716,
+       "total_s": 6.256061600055546,
+       "tokens": 256,
+       "decode_tok_s": 44.660900553663645
+      }
+     ],
+     "guard": {
+      "cpu_before": 30.7,
+      "cpu_after": 30.4,
+      "steady": 1.0,
+      "attempts": 1,
+      "ok": true
+     }
+    }
+   }
+  }
+ },
+ "answers": {
+  "code": {
+   "prompt_tokens": 28,
+   "same_prefix": 23,
+   "npu_tokens": 25,
+   "gpu": "```python\ndef reverse_string(s: str) -> str:\n    return s[::-1]\n```",
+   "npu": "```python\ndef reverse_string(s: str) -> str:\n    return s[::-1]\n```\n"
+  },
+  "korean": {
+   "prompt_tokens": 26,
+   "same_prefix": 9,
+   "npu_tokens": 11,
+   "gpu": "대한민국의 수도는 서울입니다.",
+   "npu": "대한민국의 수도는 서울입니다.\n"
+  },
+  "reason": {
+   "prompt_tokens": 37,
+   "same_prefix": 10,
+   "npu_tokens": 64,
+   "gpu": "To find the average speed of the train, we use the standard formula relating distance, time, and speed.\n\n### Step 1: Identify the Formula\nThe formula for average speed is:\n$$ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} $$\n\n",
+   "npu": "To find the average speed of the train, we can use the standard formula for speed:\n\n$$ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} $$\n\n**Given values:**\n*   Total Distance ($d$) = $120 \\text{"
+  },
+  "long_200": {
+   "prompt_tokens": 203,
+   "same_prefix": 1,
+   "npu_tokens": 5,
+   "gpu": "1",
+   "npu": "11\n"
+  },
+  "long_500": {
+   "prompt_tokens": 503,
+   "same_prefix": 1,
+   "npu_tokens": 28,
+   "gpu": "The text repeatedly states the same sentence: \"The quick brown fox jumps over the lazy dog near the quiet river bank.\"",
+   "npu": "The provided text repeatedly states the same sentence: \"The quick brown fox jumps over the lazy dog near the quiet river bank.\"\n"
+  }
+ }
+}
