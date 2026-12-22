@@ -1,0 +1,517 @@
+{
+  "info": {
+    "host": "DESKTOP-han12",
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.11.18",
+    "torch": "2.10.0+cu128",
+    "cpu_threads_default": 10,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "cuda": "12.8",
+    "ultralytics": "8.4.202",
+    "transformers": "5.22.1",
+    "date": "2026-12-22 10:20"
+  },
+  "rows": [
+    {
+      "model": "yolo26n",
+      "kind": "batch",
+      "n": 1,
+      "raw_fps": 128.07,
+      "raw_p50_ms": 7.623,
+      "full_fps": 102.18,
+      "full_p50_ms": 9.622,
+      "gpu": "1710 MHz 54 C 23 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "batch",
+      "n": 2,
+      "raw_fps": 246.84,
+      "raw_p50_ms": 7.863,
+      "full_fps": 176.1,
+      "full_p50_ms": 11.139,
+      "gpu": "2430 MHz 61 C 44 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "batch",
+      "n": 4,
+      "raw_fps": 448.73,
+      "raw_p50_ms": 8.527,
+      "full_fps": 291.0,
+      "full_p50_ms": 13.534,
+      "gpu": "2430 MHz 67 C 58 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "batch",
+      "n": 8,
+      "raw_fps": 444.8,
+      "raw_p50_ms": 17.915,
+      "full_fps": 299.4,
+      "full_p50_ms": 26.506,
+      "gpu": "2415 MHz 70 C 62 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "batch",
+      "n": 16,
+      "raw_fps": 411.19,
+      "raw_p50_ms": 38.818,
+      "full_fps": 279.91,
+      "full_p50_ms": 56.802,
+      "gpu": "2190 MHz 71 C 64 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "batch",
+      "n": 32,
+      "raw_fps": 380.62,
+      "raw_p50_ms": 84.005,
+      "full_fps": 266.32,
+      "full_p50_ms": 120.032,
+      "gpu": "2205 MHz 71 C 61 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "streams",
+      "n": 1,
+      "raw_fps": 128.07,
+      "raw_per": "128.1~128.1",
+      "full_fps": 101.36,
+      "full_per": "101.4~101.4",
+      "gpu": "1770 MHz 60 C 24 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "streams",
+      "n": 2,
+      "raw_fps": 231.15,
+      "raw_per": "115.0~116.2",
+      "full_fps": 190.3,
+      "full_per": "94.8~95.5",
+      "gpu": "2430 MHz 62 C 24 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "streams",
+      "n": 4,
+      "raw_fps": 247.32,
+      "raw_per": "61.3~62.4",
+      "full_fps": 230.2,
+      "full_per": "57.5~57.7",
+      "gpu": "2430 MHz 64 C 44 W"
+    },
+    {
+      "model": "yolo26n",
+      "kind": "streams",
+      "n": 8,
+      "raw_fps": 232.72,
+      "raw_per": "28.7~29.3",
+      "full_fps": 230.79,
+      "full_per": "28.5~29.3",
+      "gpu": "2415 MHz 67 C 41 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "batch",
+      "n": 1,
+      "raw_fps": 101.78,
+      "raw_p50_ms": 9.653,
+      "full_fps": 65.86,
+      "full_p50_ms": 14.883,
+      "gpu": "1410 MHz 64 C 21 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "batch",
+      "n": 2,
+      "raw_fps": 182.6,
+      "raw_p50_ms": 10.568,
+      "full_fps": 101.01,
+      "full_p50_ms": 19.545,
+      "gpu": "1935 MHz 66 C 30 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "batch",
+      "n": 4,
+      "raw_fps": 275.77,
+      "raw_p50_ms": 13.988,
+      "full_fps": 134.54,
+      "full_p50_ms": 29.548,
+      "gpu": "2415 MHz 71 C 47 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "batch",
+      "n": 8,
+      "raw_fps": 279.65,
+      "raw_p50_ms": 28.197,
+      "full_fps": 137.38,
+      "full_p50_ms": 58.139,
+      "gpu": "2415 MHz 72 C 49 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "batch",
+      "n": 16,
+      "raw_fps": 262.29,
+      "raw_p50_ms": 60.04,
+      "full_fps": 135.18,
+      "full_p50_ms": 118.517,
+      "gpu": "2370 MHz 70 C 52 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "batch",
+      "n": 32,
+      "raw_fps": 248.12,
+      "raw_p50_ms": 127.439,
+      "full_fps": 131.0,
+      "full_p50_ms": 243.907,
+      "gpu": "2175 MHz 73 C 49 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "streams",
+      "n": 1,
+      "raw_fps": 103.46,
+      "raw_per": "103.5~103.5",
+      "full_fps": 45.49,
+      "full_per": "45.5~45.5",
+      "gpu": "960 MHz 61 C 16 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "streams",
+      "n": 2,
+      "raw_fps": 185.66,
+      "raw_per": "92.7~93.0",
+      "full_fps": 84.12,
+      "full_per": "42.0~42.1",
+      "gpu": "2415 MHz 64 C 36 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "streams",
+      "n": 4,
+      "raw_fps": 198.64,
+      "raw_per": "49.3~50.0",
+      "full_fps": 140.09,
+      "full_per": "35.0~35.1",
+      "gpu": "2415 MHz 66 C 38 W"
+    },
+    {
+      "model": "yolo26n-seg",
+      "kind": "streams",
+      "n": 8,
+      "raw_fps": 186.71,
+      "raw_per": "23.0~23.6",
+      "full_fps": 172.8,
+      "full_per": "20.9~21.9",
+      "gpu": "2415 MHz 68 C 38 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "batch",
+      "n": 1,
+      "raw_fps": 120.55,
+      "raw_p50_ms": 8.183,
+      "full_fps": 91.47,
+      "full_p50_ms": 10.811,
+      "gpu": "2250 MHz 68 C 29 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "batch",
+      "n": 2,
+      "raw_fps": 229.06,
+      "raw_p50_ms": 8.574,
+      "full_fps": 161.66,
+      "full_p50_ms": 12.249,
+      "gpu": "2415 MHz 72 C 46 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "batch",
+      "n": 4,
+      "raw_fps": 365.5,
+      "raw_p50_ms": 10.577,
+      "full_fps": 258.6,
+      "full_p50_ms": 15.294,
+      "gpu": "2370 MHz 75 C 53 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "batch",
+      "n": 8,
+      "raw_fps": 369.23,
+      "raw_p50_ms": 21.452,
+      "full_fps": 252.18,
+      "full_p50_ms": 31.45,
+      "gpu": "1920 MHz 75 C 58 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "batch",
+      "n": 16,
+      "raw_fps": 344.74,
+      "raw_p50_ms": 46.098,
+      "full_fps": 230.57,
+      "full_p50_ms": 68.44,
+      "gpu": "2190 MHz 74 C 57 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "batch",
+      "n": 32,
+      "raw_fps": 321.45,
+      "raw_p50_ms": 98.762,
+      "full_fps": 212.1,
+      "full_p50_ms": 149.44,
+      "gpu": "2415 MHz 71 C 58 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "streams",
+      "n": 1,
+      "raw_fps": 134.04,
+      "raw_per": "134.0~134.0",
+      "full_fps": 97.45,
+      "full_per": "97.4~97.4",
+      "gpu": "1650 MHz 64 C 25 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "streams",
+      "n": 2,
+      "raw_fps": 241.14,
+      "raw_per": "120.4~120.8",
+      "full_fps": 185.56,
+      "full_per": "92.6~93.0",
+      "gpu": "2415 MHz 65 C 24 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "streams",
+      "n": 4,
+      "raw_fps": 246.81,
+      "raw_per": "61.0~62.2",
+      "full_fps": 227.02,
+      "full_per": "56.2~57.3",
+      "gpu": "2415 MHz 70 C 54 W"
+    },
+    {
+      "model": "yolo11n-pose",
+      "kind": "streams",
+      "n": 8,
+      "raw_fps": 232.54,
+      "raw_per": "28.7~29.8",
+      "full_fps": 224.94,
+      "full_per": "27.3~28.7",
+      "gpu": "2415 MHz 70 C 51 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "batch",
+      "n": 1,
+      "raw_fps": 117.33,
+      "raw_p50_ms": 8.381,
+      "full_fps": 92.75,
+      "full_p50_ms": 10.534,
+      "gpu": "1830 MHz 67 C 27 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "batch",
+      "n": 2,
+      "raw_fps": 223.88,
+      "raw_p50_ms": 8.601,
+      "full_fps": 167.54,
+      "full_p50_ms": 11.687,
+      "gpu": "2415 MHz 72 C 49 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "batch",
+      "n": 4,
+      "raw_fps": 373.67,
+      "raw_p50_ms": 10.426,
+      "full_fps": 273.52,
+      "full_p50_ms": 14.341,
+      "gpu": "2370 MHz 75 C 58 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "batch",
+      "n": 8,
+      "raw_fps": 365.55,
+      "raw_p50_ms": 21.83,
+      "full_fps": 279.05,
+      "full_p50_ms": 28.379,
+      "gpu": "2190 MHz 74 C 57 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "batch",
+      "n": 16,
+      "raw_fps": 342.23,
+      "raw_p50_ms": 46.628,
+      "full_fps": 264.34,
+      "full_p50_ms": 59.968,
+      "gpu": "2295 MHz 74 C 65 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "batch",
+      "n": 32,
+      "raw_fps": 320.53,
+      "raw_p50_ms": 99.574,
+      "full_fps": 247.61,
+      "full_p50_ms": 128.498,
+      "gpu": "2415 MHz 75 C 60 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "streams",
+      "n": 1,
+      "raw_fps": 117.96,
+      "raw_per": "118.0~118.0",
+      "full_fps": 96.37,
+      "full_per": "96.4~96.4",
+      "gpu": "1620 MHz 64 C 24 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "streams",
+      "n": 2,
+      "raw_fps": 208.74,
+      "raw_per": "104.3~104.4",
+      "full_fps": 179.59,
+      "full_per": "89.7~89.8",
+      "gpu": "2415 MHz 66 C 24 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "streams",
+      "n": 4,
+      "raw_fps": 198.52,
+      "raw_per": "49.3~50.0",
+      "full_fps": 210.04,
+      "full_per": "52.1~53.0",
+      "gpu": "2415 MHz 70 C 54 W"
+    },
+    {
+      "model": "yolo26n-pose",
+      "kind": "streams",
+      "n": 8,
+      "raw_fps": 203.2,
+      "raw_per": "25.1~25.7",
+      "full_fps": 203.92,
+      "full_per": "24.9~25.8",
+      "gpu": "2415 MHz 70 C 49 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "batch",
+      "n": 1,
+      "raw_fps": 47.97,
+      "raw_p50_ms": 20.72,
+      "full_fps": 43.33,
+      "full_p50_ms": 22.705,
+      "gpu": "1425 MHz 65 C 22 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "batch",
+      "n": 2,
+      "raw_fps": 93.42,
+      "raw_p50_ms": 21.259,
+      "full_fps": 85.11,
+      "full_p50_ms": 23.27,
+      "gpu": "2415 MHz 70 C 46 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "batch",
+      "n": 4,
+      "raw_fps": 149.59,
+      "raw_p50_ms": 26.316,
+      "full_fps": 145.6,
+      "full_p50_ms": 27.1,
+      "gpu": "2415 MHz 73 C 67 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "batch",
+      "n": 8,
+      "raw_fps": 165.51,
+      "raw_p50_ms": 47.636,
+      "full_fps": 161.97,
+      "full_p50_ms": 48.953,
+      "gpu": "2205 MHz 75 C 66 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "batch",
+      "n": 16,
+      "raw_fps": 170.62,
+      "raw_p50_ms": 92.86,
+      "full_fps": 168.28,
+      "full_p50_ms": 94.907,
+      "gpu": "2205 MHz 75 C 67 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "batch",
+      "n": 32,
+      "raw_fps": 171.41,
+      "raw_p50_ms": 185.741,
+      "full_fps": 167.54,
+      "full_p50_ms": 190.852,
+      "gpu": "2205 MHz 76 C 75 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "streams",
+      "n": 1,
+      "raw_fps": 47.76,
+      "raw_per": "47.8~47.8",
+      "full_fps": 46.88,
+      "full_per": "46.9~46.9",
+      "gpu": "1575 MHz 61 C 22 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "streams",
+      "n": 2,
+      "raw_fps": 88.68,
+      "raw_per": "44.3~44.4",
+      "full_fps": 87.96,
+      "full_per": "43.8~44.2",
+      "gpu": "2415 MHz 62 C 23 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "streams",
+      "n": 4,
+      "raw_fps": 96.26,
+      "raw_per": "24.0~24.2",
+      "full_fps": 96.0,
+      "full_per": "23.9~24.1",
+      "gpu": "2415 MHz 64 C 24 W"
+    },
+    {
+      "model": "dfine-nano",
+      "kind": "streams",
+      "n": 8,
+      "raw_fps": 97.27,
+      "raw_per": "12.1~12.2",
+      "full_fps": 95.47,
+      "full_per": "11.8~12.1",
+      "gpu": "2415 MHz 66 C 35 W"
+    }
+  ]
+}
