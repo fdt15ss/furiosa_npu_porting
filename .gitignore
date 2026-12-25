@@ -18,3 +18,4 @@ __pycache__/
 /qwen35_9b_fp8/_fxb & compile/compile-cache-sdk5
 /qwen38_27b_fp8/_fxb & compile/compile-cache-sdk5
 runner.pid
+!/HF-PJP01-npu-model-porting-portfolio/
